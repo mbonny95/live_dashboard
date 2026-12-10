@@ -180,3 +180,30 @@ test('discoverGardenIrrigation: unique_id suffix when translation_key is missing
   assert.equal(gi.zones.length, 2);
   assert.equal(gi.zones[0].entities.needs_irrigation, 'binary_sensor.zona_2_da_irrigare');
 });
+
+// HA 2026.12 child devices: area_id null on the child means "the parent's".
+test('discoverRooms: entities on 2026.12 child devices keep the parent area', () => {
+  const states = {
+    'switch.plug_ch1': { state: 'on', attributes: { friendly_name: 'Plug Channel 1' } },
+    'switch.plug_ch2': { state: 'off', attributes: { friendly_name: 'Plug Channel 2' } }
+  };
+  const registries = {
+    areas: [{ area_id: 'kitchen', name: 'Kitchen' }, { area_id: 'garage', name: 'Garage' }],
+    devices: [
+      { id: 'plug', area_id: 'kitchen', name: 'Plug', parent_device_id: null },
+      { id: 'ch1', area_id: null, name: 'Channel 1', parent_device_id: 'plug' },
+      { id: 'ch2', area_id: 'garage', name: 'Channel 2', parent_device_id: 'plug' }
+    ],
+    entities: [
+      { entity_id: 'switch.plug_ch1', device_id: 'ch1' },
+      { entity_id: 'switch.plug_ch2', device_id: 'ch2' }
+    ]
+  };
+  const res = D.discoverRooms(states, registries, {});
+  const where = Object.fromEntries(res.rooms.map((r) => [r.id, (r.switches || []).map((s) => s[0])]));
+  assert.deepEqual(plain(where.kitchen), ['switch.plug_ch1']);
+  assert.deepEqual(plain(where.garage), ['switch.plug_ch2']);
+  assert.equal(res.discardLog.length, 0);
+  assert.equal(D.resolveEntityArea('switch.plug_ch1', registries), 'kitchen');
+  assert.equal(D.findDuplicateDevices(registries).length, 0, 'a child without its own area is not an orphan');
+});

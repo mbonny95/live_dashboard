@@ -359,7 +359,7 @@ function discoverRooms(states, registries, config, opts) {
     // Logged only for entities isRoomRelevant() would actually have shown —
     // an un-areaed person/weather/energy/... entity is normal, not a bug,
     // and logging every one of them would swamp the one that matters.
-    const areaId = ent.area_id || (device && device.area_id) || null;
+    const areaId = ent.area_id || deviceAreaId(device, deviceById) || null;
     if (!areaId) { if (isRoomRelevant(domainOf(ent.entity_id), states[ent.entity_id])) pushDiscard(ent, 'no_area'); continue; }
     if (!byArea.has(areaId)) { if (isRoomRelevant(domainOf(ent.entity_id), states[ent.entity_id])) pushDiscard(ent, 'unknown_area', { areaId }); continue; }
     const room = byArea.get(areaId);
@@ -486,10 +486,25 @@ function discoverRooms(states, registries, config, opts) {
 // integrations that don't expose a serial, and only fires when all three
 // agree — a partial match is worse than no warning at all (false positive
 // on a wall of identical lightbulbs), so an unmatched device stays silent.
+// Home Assistant 2026.12 child devices (one per outlet/channel of a
+// multi-part device, linked by parent_device_id): the registry list gives a
+// child the area it was assigned, or null, and HA itself then uses its
+// parent's. Walk up the same way, so an entity moved onto a child device
+// stays in its room.
+function deviceAreaId(device, deviceById) {
+  let d = device;
+  for (let hops = 0; d && hops < 5; hops++) {
+    if (d.area_id) return d.area_id;
+    if (!d.parent_device_id) return null;
+    d = deviceById.get(d.parent_device_id);
+  }
+  return null;
+}
+
 function findDuplicateDevices(registries) {
   const devices = (registries && registries.devices) || [];
   const withArea = devices.filter((d) => d.area_id);
-  const withoutArea = devices.filter((d) => !d.area_id);
+  const withoutArea = devices.filter((d) => !d.area_id && !d.parent_device_id);
   const pairs = [];
   for (const orphan of withoutArea) {
     let match = null;
@@ -591,7 +606,7 @@ function discoverCameras(states, registries, config, opts) {
 
   const cams = camEntities.map((e) => {
     const device = e.device_id ? deviceById.get(e.device_id) : null;
-    const areaId = e.area_id || (device && device.area_id) || null;
+    const areaId = e.area_id || deviceAreaId(device, deviceById) || null;
     const st = states[e.entity_id];
     const picture = (st.attributes && st.attributes.entity_picture) || null;
     return {
@@ -754,8 +769,8 @@ function resolveEntityArea(entityId, registries) {
   if (!ent) return null;
   if (ent.area_id) return ent.area_id;
   if (ent.device_id) {
-    const device = devices.find((d) => d.id === ent.device_id);
-    if (device && device.area_id) return device.area_id;
+    const deviceById = new Map(devices.map((d) => [d.id, d]));
+    return deviceAreaId(deviceById.get(ent.device_id), deviceById);
   }
   return null;
 }
@@ -881,7 +896,7 @@ window.CasaDiscovery = {
   SECTION_ORDER_DEFAULT, mergeSectionOrder,
   CONTROLLABLE_DOMAINS, DOMAIN_ICON, domainOf, isExcluded, friendlyName,
   powerSensorForSwitch, classifySwitchPower,
-  collectConfiguredEntityModules, findDuplicateDevices, discoverGardenIrrigation
+  collectConfiguredEntityModules, findDuplicateDevices, discoverGardenIrrigation, deviceAreaId
 };
 
 })();

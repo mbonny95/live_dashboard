@@ -3,7 +3,20 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.2.1] - 2026-12-10
+
+### Fixed
+
+- **Home Assistant 2026.12 child devices: their entities stay in their
+  room.** 2026.12 gives each outlet or channel of a multi-part device
+  (Matter, ZHA, HomeKit Device, UniFi Network) a device of its own, linked
+  to the main one by `parent_device_id`. A child device with no area of its
+  own comes back from the device registry with `area_id: null`, and Home
+  Assistant uses its parent's area instead. The dashboard didn't, so the
+  entities moved onto those child devices left their room and showed up in
+  Diagnostica as "No area assigned". Room discovery, cameras and
+  `resolveEntityArea` now walk up to the parent the same way, and a child
+  device is no longer reported as an orphan in the duplicate-device check.
 
 ### Added
 
