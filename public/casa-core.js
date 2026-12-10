@@ -1621,7 +1621,7 @@ function base(DCLogic) {
       // parallel set of translations — "Sorveglianza"/"Elettrodomestici" etc.
       // already exist as tab.cameras / S.appliances.
       const moduleLabels = { energy: this.t('tab.energy'), irrigation: this.t('tab.irrigation'), cameras: this.t('tab.cameras'),
-        appliances: this.strings.appliances, vehicle: this.t('tab.vehicle'),
+        appliances: this.strings.appliances, vehicle: this.t('tab.vehicle'), vacuum: this.t('vacuum.robot'),
         onNow: this.t('module.onNow'), quickActions: this.strings.quickActions };
       settingsModules = window.CasaDiscovery.MODULE_KEYS.map((key) => {
         const active = d.resolveVisible(key, prefsNow.modules, chNow.modules);
@@ -1636,7 +1636,8 @@ function base(DCLogic) {
       const sectionMeta = {
         alarm: { label: this.strings.alarm, icon: '#i-shield', dim: !hasAlarm },
         energy: { label: this.strings.solar, icon: '#i-solar', dim: !d.resolveVisible('energy', prefsNow.modules, chNow.modules) },
-        cameras: { label: this.strings.surveillance, icon: '#i-cam', dim: !d.resolveVisible('cameras', prefsNow.modules, chNow.modules) }
+        cameras: { label: this.strings.surveillance, icon: '#i-cam', dim: !d.resolveVisible('cameras', prefsNow.modules, chNow.modules) },
+        vacuum: { label: this.t('vacuum.robot'), icon: '#i-bot', dim: !d.resolveVisible('vacuum', prefsNow.modules, chNow.modules) || !(d.discoverVacuums && d.discoverVacuums(this.state.st, this.registries).length) }
       };
       const sectionOrderIds = this.SECTION_ORDER();
       settingsSectionOrder = sectionOrderIds.map((id, idx) => {
@@ -1986,6 +1987,154 @@ function base(DCLogic) {
       hasDiagDuplicateDevices, diagDuplicateDevices, diagDuplicateDevicesTitle, doDiag, settingsTabs, powerUnitOptions,
       plugThresholdOptions, showBatterySignControl, batterySignOptions, batterySignLiveLabel, batterySignSuspect, batterySignInvert
     };
+  }
+
+  // v2.3.0 — robot vacuums. VACUUMS() is what discovery found (hidden when
+  // the "Robot" section is switched off); the card in Casa and the sheet
+  // read vmVacuum(). Everything is gated on what each robot exposes.
+  VACUUMS() {
+    if (!this.discovery || !this.discovery.discoverVacuums || !this.MODULE_VISIBLE('vacuum')) return [];
+    return this.discovery.discoverVacuums(this.state.st, this.registries);
+  }
+  _vacHas(id, feature) {
+    const f = Number(this.at(id, 'supported_features')) || 0;
+    const bit = this.discovery && this.discovery.VACUUM_FEATURES ? this.discovery.VACUUM_FEATURES[feature] : 0;
+    return !!(f & bit);
+  }
+  // A sibling entity's own label: its friendly name without the device's.
+  _vacLabel(id, robotName) {
+    const fn = this.fn(id);
+    const base = (robotName || '').trim();
+    const cut = base && fn.toLowerCase().startsWith(base.toLowerCase()) ? fn.slice(base.length).trim() : fn;
+    const out = cut || fn;
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+  _vacOption(o) {
+    const k = 'vacuum.opt.' + String(o).toLowerCase();
+    const known = this.t(k);
+    if (known !== k) return known;
+    const s = String(o).replace(/_/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  _vacStatus(id) {
+    const s = this.s(id);
+    if (s === 'unavailable' || s === 'unknown') return this.t('common.unreachable');
+    const k = 'vacuum.activity.' + s;
+    const txt = this.t(k);
+    return txt === k ? s : txt;
+  }
+  VAC_OPEN(id) { this.setState({ vac: { id, tab: null, rooms: [] } }); }
+  VAC_CLOSE() { this.setState({ vac: null }); }
+  VAC_TAB(tab) { const v = this.state.vac; if (v) this.setState({ vac: Object.assign({}, v, { tab }) }); }
+  VAC_TOGGLE_ROOM(areaId) {
+    const v = this.state.vac;
+    if (!v) return;
+    const rooms = v.rooms.includes(areaId) ? v.rooms.filter((a) => a !== areaId) : v.rooms.concat([areaId]);
+    this.setState({ vac: Object.assign({}, v, { rooms }) });
+  }
+  VAC_CLEAN_AREAS(id, areaIds) {
+    if (!areaIds.length) return Promise.resolve();
+    return this.call('vacuum', 'clean_area', { entity_id: id, cleaning_area_id: areaIds });
+  }
+  // Start/pause/stop/base/locate, in the order the card and the sheet show
+  // them, each only when the robot supports it.
+  _vacControls(id) {
+    const s = this.s(id);
+    const busy = s === 'cleaning' || s === 'returning';
+    const c = [];
+    if (busy && this._vacHas(id, 'PAUSE')) c.push({ key: 'pause', label: this.t('vacuum.pause'), icon: '#i-stop', run: () => this.call('vacuum', 'pause', { entity_id: id }) });
+    else if (this._vacHas(id, 'START')) c.push({ key: 'start', label: s === 'paused' ? this.t('vacuum.resume') : this.t('vacuum.start'), icon: '#i-power', run: () => this.call('vacuum', 'start', { entity_id: id }) });
+    if (this._vacHas(id, 'STOP')) c.push({ key: 'stop', label: this.t('vacuum.stop'), icon: '#i-stop', run: () => this.call('vacuum', 'stop', { entity_id: id }), dim: !busy && s !== 'paused' });
+    if (this._vacHas(id, 'RETURN_HOME')) c.push({ key: 'base', label: this.t('vacuum.base'), icon: '#i-house', run: () => this.call('vacuum', 'return_to_base', { entity_id: id }), dim: s === 'docked' });
+    if (this._vacHas(id, 'LOCATE')) c.push({ key: 'locate', label: this.t('vacuum.locate'), icon: '#i-motion', run: () => this.call('vacuum', 'locate', { entity_id: id }) });
+    return c.map((x) => Object.assign(x, { iconRef: this._bindAttr('href', x.icon), opacity: x.dim ? '.45' : '1' }));
+  }
+  vmVacuum() {
+    const robots = this.VACUUMS();
+    const pct = (id) => (id && this.n(id) !== null ? this.dec(this.n(id), 0) + '%' : '');
+    const vacCards = robots.map((r) => {
+      const ctl = this._vacControls(r.id).filter((c) => c.key === 'start' || c.key === 'pause' || c.key === 'base');
+      const station = r.station && this.s(r.station) && !['unknown', 'unavailable', 'idle'].includes(this.s(r.station))
+        ? this._vacOption(this.s(r.station)) : '';
+      return {
+        id: r.id, name: r.name, status: this._vacStatus(r.id) + (station ? ' · ' + station : ''),
+        tone: this.s(r.id) === 'error' ? 'alert' : this.s(r.id) === 'cleaning' ? 'warn' : 'ok',
+        battery: pct(r.battery), hasBattery: !!pct(r.battery), controls: ctl, open: () => this.VAC_OPEN(r.id)
+      };
+    });
+    const out = { hasVacuum: robots.length > 0, vacCards, vacOpen: false, vacClose: () => this.VAC_CLOSE(),
+      vacTitle: '', vacStatus: '', vacBattery: '', vacHasBattery: false, vacControls: [], vacTabs: [],
+      vacTabRooms: false, vacTabModes: false, vacTabCare: false, vacRooms: [], vacCleanLabel: '', vacCleanOpacity: '.45',
+      vacClean: () => {}, vacAllRooms: () => {}, vacFan: [], vacHasFan: false, vacSettings: [], vacHasSettings: false,
+      vacStats: [], vacHasStats: false, vacCare: [], vacHasCare: false, vacButtons: [], vacHasButtons: false,
+      vacAllLabel: this.t('vacuum.allRooms'), vacSuctionLabel: this.t('vacuum.suction'), vacLastJobLabel: this.t('vacuum.lastJob'),
+      vacConsumablesLabel: this.t('vacuum.consumables'), vacStationLabel: this.t('vacuum.station') };
+    const v = this.state.vac;
+    const r = v && robots.find((x) => x.id === v.id);
+    if (!r) return out;
+    const fanList = this._vacHas(r.id, 'FAN_SPEED') ? (this.at(r.id, 'fan_speed_list') || []) : [];
+    const tabs = [];
+    if (r.areas.length) tabs.push(['rooms', this.t('vacuum.tabRooms')]);
+    if (fanList.length || r.settings.length) tabs.push(['modes', this.t('vacuum.tabModes')]);
+    if (r.consumables.length || r.buttons.length || r.lastArea || r.lastTime) tabs.push(['care', this.t('vacuum.tabCare')]);
+    const tab = (v.tab && tabs.some((t) => t[0] === v.tab)) ? v.tab : (tabs[0] ? tabs[0][0] : null);
+    const roomsRes = this.ROOMS_RESULT();
+    const roomInfo = new Map(roomsRes.rooms.concat(roomsRes.overflow).map((x) => [x.id, x]));
+    const areaName = (a) => (roomInfo.get(a) && roomInfo.get(a).name)
+      || ((this.registries && this.registries.areas || []).find((x) => x.area_id === a) || {}).name || a;
+    const sel = v.rooms;
+    const nSel = sel.length;
+    const station = r.station && this.s(r.station) && !['unknown', 'unavailable', 'idle'].includes(this.s(r.station)) ? this._vacOption(this.s(r.station)) : '';
+    return Object.assign(out, {
+      vacOpen: true, vacTitle: r.name,
+      vacStatus: this._vacStatus(r.id) + (station ? ' · ' + station : ''),
+      vacBattery: pct(r.battery), vacHasBattery: !!pct(r.battery),
+      vacControls: this._vacControls(r.id),
+      vacTabs: tabs.map(([k, label]) => ({ label, sel: tab === k, go: () => this.VAC_TAB(k) })),
+      vacTabRooms: tab === 'rooms', vacTabModes: tab === 'modes', vacTabCare: tab === 'care',
+      vacRooms: r.areas.map((a) => {
+        const info = roomInfo.get(a);
+        const icon = (info && info.icon) || '#i-house';
+        return { name: areaName(a), iconRef: this._bindAttr('href', icon), sel: sel.includes(a), toggle: () => this.VAC_TOGGLE_ROOM(a) };
+      }),
+      vacAllRooms: () => this.setState({ vac: Object.assign({}, v, { rooms: nSel === r.areas.length ? [] : r.areas.slice() }) }),
+      vacCleanLabel: nSel ? this.t('vacuum.cleanRooms', { n: nSel }) : this.t('vacuum.pickRooms'),
+      vacCleanOpacity: nSel ? '1' : '.45',
+      vacClean: () => { if (nSel) { this.VAC_CLEAN_AREAS(r.id, sel); this.setState({ vac: Object.assign({}, v, { rooms: [] }) }); } },
+      vacFan: fanList.map((f) => ({ label: this._vacOption(f), sel: this.at(r.id, 'fan_speed') === f, set: () => this.call('vacuum', 'set_fan_speed', { entity_id: r.id, fan_speed: f }) })),
+      vacHasFan: fanList.length > 0,
+      vacSettings: r.settings.map((id) => {
+        const label = this._vacLabel(id, r.name);
+        if (id.startsWith('select.')) {
+          return { label, isSelect: true, isNumber: false, val: '', dec: () => {}, inc: () => {},
+            options: (this.at(id, 'options') || []).map((o) => ({ label: this._vacOption(o), sel: this.s(id) === o, set: () => this.call('select', 'select_option', { entity_id: id, option: o }) })) };
+        }
+        const min = Number(this.at(id, 'min')), max = Number(this.at(id, 'max')), step = Number(this.at(id, 'step')) || 1;
+        const cur = this.n(id);
+        const setTo = (x) => this.call('number', 'set_value', { entity_id: id, value: Math.min(max, Math.max(min, x)) });
+        return { label, isSelect: false, isNumber: true, options: [], val: cur === null ? '—' : this.dec(cur, step < 1 ? 1 : 0),
+          dec: () => { if (cur !== null) setTo(cur - step); }, inc: () => { if (cur !== null) setTo(cur + step); } };
+      }),
+      vacHasSettings: r.settings.length > 0,
+      vacStats: [r.lastArea ? { label: this.t('vacuum.lastArea'), val: this.val(r.lastArea, 0, ' ' + (this.unit(r.lastArea) || 'm²')) } : null,
+        r.lastTime ? { label: this.t('vacuum.lastTime'), val: this.val(r.lastTime, 0, ' ' + (this.unit(r.lastTime) || 'min')) } : null].filter(Boolean),
+      vacHasStats: !!(r.lastArea || r.lastTime),
+      vacCare: r.consumables.map((id) => {
+        const u = this.unit(id) || '';
+        const n = this.n(id);
+        return { label: this._vacLabel(id, r.name), val: n === null ? '—' : this.dec(n, 0) + (u === '%' ? '%' : ' ' + u), low: u === '%' && n !== null && n <= 10 ? 'var(--acc)' : 'var(--tx)' };
+      }),
+      vacHasCare: r.consumables.length > 0,
+      vacButtons: r.buttons.map((id) => ({ label: this._vacLabel(id, r.name), run: () => this.call('button', 'press', { entity_id: id }) })),
+      vacHasButtons: r.buttons.length > 0
+    });
+  }
+  // "Clean this room" in a room panel: the first robot whose clean_area
+  // mapping includes this area.
+  vacRoomAction(areaId) {
+    const r = this.VACUUMS().find((x) => x.areas.includes(areaId));
+    const label = this.t('vacuum.cleanRoom');
+    return r ? { hasVacClean: true, vacCleanLabel: label, vacCleanRoom: () => this.VAC_CLEAN_AREAS(r.id, [areaId]) } : { hasVacClean: false, vacCleanLabel: label, vacCleanRoom: () => {} };
   }
 
   // v2.2.0 — the irrigation config the pages render. An explicit

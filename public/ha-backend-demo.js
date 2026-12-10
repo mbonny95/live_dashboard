@@ -74,7 +74,27 @@ const SEED = [
   entity('lock.ingresso_porta', 'ingresso', 'unlocked', { friendly_name: 'Porta ingresso' }),
 
   entity('switch.lavatrice', 'lavanderia', 'off', { friendly_name: 'Lavatrice' }),
-  entity('vacuum.robot_aspirapolvere', 'lavanderia', 'docked', { friendly_name: 'Robot aspirapolvere' }),
+  // v2.3.0 — the robot and what its device exposes, the way a real
+  // integration does (Ecovacs, Roborock…): battery and consumables as
+  // sensors, dock actions as buttons, modes as select/number, and the
+  // clean_area mapping in the entity registry options.
+  Object.assign(entity('vacuum.robot_aspirapolvere', 'lavanderia', 'docked', { friendly_name: 'Robot aspirapolvere',
+    supported_features: 12860, fan_speed: 'standard', fan_speed_list: ['quiet', 'standard', 'strong', 'max'] }),
+  { registry: { device_id: 'device_robot', options: { vacuum: { area_mapping: {
+    soggiorno: ['seg_1'], cucina: ['seg_2'], camera: ['seg_3'], camera_bimbi: ['seg_4'], studio: ['seg_5'], corridoio: ['seg_6'], ingresso: ['seg_7'], bagno: ['seg_8'] } } } } }),
+  Object.assign(entity('sensor.robot_batteria', null, '81', { friendly_name: 'Robot aspirapolvere Batteria', device_class: 'battery', unit_of_measurement: '%' }), { registry: { device_id: 'device_robot', translation_key: 'battery', entity_category: 'diagnostic' } }),
+  Object.assign(entity('sensor.robot_stato_base', null, 'idle', { friendly_name: 'Robot aspirapolvere Stato base', device_class: 'enum' }), { registry: { device_id: 'device_robot', translation_key: 'station_state' } }),
+  Object.assign(entity('sensor.robot_area_pulita', null, '27', { friendly_name: 'Robot aspirapolvere Area pulita', unit_of_measurement: 'm²' }), { registry: { device_id: 'device_robot', translation_key: 'stats_area' } }),
+  Object.assign(entity('sensor.robot_durata_pulizia', null, '35', { friendly_name: 'Robot aspirapolvere Durata pulizia', unit_of_measurement: 'min', device_class: 'duration' }), { registry: { device_id: 'device_robot', translation_key: 'stats_time' } }),
+  Object.assign(entity('sensor.robot_spazzola_principale', null, '72', { friendly_name: 'Robot aspirapolvere Spazzola principale', unit_of_measurement: '%' }), { registry: { device_id: 'device_robot', translation_key: 'lifespan_brush', entity_category: 'diagnostic' } }),
+  Object.assign(entity('sensor.robot_spazzola_laterale', null, '8', { friendly_name: 'Robot aspirapolvere Spazzola laterale', unit_of_measurement: '%' }), { registry: { device_id: 'device_robot', translation_key: 'lifespan_side_brush', entity_category: 'diagnostic' } }),
+  Object.assign(entity('sensor.robot_filtro', null, '45', { friendly_name: 'Robot aspirapolvere Filtro', unit_of_measurement: '%' }), { registry: { device_id: 'device_robot', translation_key: 'lifespan_filter', entity_category: 'diagnostic' } }),
+  Object.assign(entity('sensor.robot_mop', null, '63', { friendly_name: 'Robot aspirapolvere Mop', unit_of_measurement: '%' }), { registry: { device_id: 'device_robot', translation_key: 'lifespan_round_mop', entity_category: 'diagnostic' } }),
+  Object.assign(entity('button.robot_svuota_contenitore', null, 'unknown', { friendly_name: 'Robot aspirapolvere Svuota il contenitore' }), { registry: { device_id: 'device_robot', translation_key: 'station_action_empty_dustbin' } }),
+  Object.assign(entity('button.robot_lava_mop', null, 'unknown', { friendly_name: 'Robot aspirapolvere Lava il mop' }), { registry: { device_id: 'device_robot', translation_key: 'station_action_wash_mop' } }),
+  Object.assign(entity('button.robot_asciuga_mop', null, 'unknown', { friendly_name: 'Robot aspirapolvere Asciuga il mop' }), { registry: { device_id: 'device_robot', translation_key: 'station_action_dry_mop' } }),
+  Object.assign(entity('select.robot_modalita', null, 'vacuum_and_mop', { friendly_name: 'Robot aspirapolvere Modalità', options: ['vacuum', 'mop', 'vacuum_and_mop'] }), { registry: { device_id: 'device_robot', translation_key: 'work_mode', entity_category: 'config' } }),
+  Object.assign(entity('number.robot_acqua', null, '2', { friendly_name: 'Robot aspirapolvere Livello acqua', min: 1, max: 4, step: 1 }), { registry: { device_id: 'device_robot', translation_key: 'water_amount', entity_category: 'config' } }),
 
   // appliances (Fase successiva — nessun dominio HA generico per "in corso",
   // quindi mappatura esplicita via config.appliances; vedi DEMO_CONFIG sotto)
@@ -203,6 +223,7 @@ const DEVICE_LINKS = {
 // entity keeps working through DEVICE_LINKS or no device at all, so this
 // pair doesn't change anything else about the demo.
 const DEVICES = [
+  { id: 'device_robot', area_id: 'lavanderia', name: 'Robot aspirapolvere', name_by_user: null, model: 'Demo robot' },
   { id: 'device_relay_old', area_id: 'soggiorno', name: 'Tapparella 1', name_by_user: null,
     model: 'Relay Switch 2PM', serial_number: 'SN-RELAY2PM-014', hw_version: 'v2', via_device_id: 'device_matter_bridge' },
   { id: 'device_relay_new', area_id: null, name: 'Relay Switch 2PM Shade', name_by_user: null,
@@ -588,9 +609,19 @@ async function connect(handlers) {
           for (const id of targets) setState(id, service === 'turn_on' ? 'playing' : 'off');
         } else if (domain === 'vacuum') {
           for (const id of targets) {
-            setState(id, 'returning');
-            setTimeout(() => { setState(id, 'docked'); emit(); }, 3000);
+            if (service === 'start' || service === 'clean_area' || service === 'clean_spot') setState(id, 'cleaning');
+            else if (service === 'pause') setState(id, 'paused');
+            else if (service === 'stop') setState(id, 'idle');
+            else if (service === 'set_fan_speed' && data && data.fan_speed) setState(id, undefined, { fan_speed: data.fan_speed });
+            else if (service === 'return_to_base') {
+              setState(id, 'returning');
+              setTimeout(() => { setState(id, 'docked'); emit(); }, 3000);
+            }
           }
+        } else if (domain === 'select' && service === 'select_option' && data) {
+          for (const id of targets) setState(id, data.option);
+        } else if (domain === 'number' && service === 'set_value' && data) {
+          for (const id of targets) setState(id, String(data.value));
         } else if (domain === 'lock') {
           for (const id of targets) setState(id, service === 'unlock' ? 'unlocked' : 'locked');
         } else if (domain === 'humidifier') {

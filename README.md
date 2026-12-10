@@ -452,6 +452,27 @@ Readings that can be opened carry a small chart icon. A plain `weather.*`
 entity has no history to show: point `weatherStation.temp`/`humidity` at
 real sensors to get one for the outdoor values.
 
+## Robot vacuums (v2.3.0)
+
+Nothing to configure. When Home Assistant has a `vacuum.*` entity, a
+"Robot" card appears in the Casa column with its status, battery and the
+Start/Pause and Dock buttons; tap it for the full sheet:
+
+- **Controls:** start, pause, stop, dock, locate, each only if the robot
+  supports it.
+- **Rooms:** the rooms you matched in Home Assistant (vacuum entity →
+  settings → *Map vacuum segments to areas*, Home Assistant 2026.3+;
+  supported by Matter, Ecovacs, Roborock and a growing number of other
+  integrations). Pick rooms and clean them; every mapped room also gets a
+  "Clean this room" button in its panel.
+- **Modes:** suction power and the robot's own select/number settings.
+- **Maintenance:** last clean, consumables, dock actions.
+
+Everything except the vacuum entity and the room mapping is found on the
+robot's device, so what a model doesn't expose simply isn't shown. Maps,
+drying progress and passes are model-specific and not included. Hide the
+card in Settings → Sections → Robot.
+
 ## Vehicle (optional)
 
 There's no Home Assistant domain that standardizes car telemetry, so

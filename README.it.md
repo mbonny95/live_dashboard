@@ -472,6 +472,29 @@ grafico. Un'entità `weather.*` da sola non ha storico da mostrare: punta
 `weatherStation.temp`/`humidity` a sensori veri per averlo anche sui valori
 esterni.
 
+## Robot aspirapolvere (v2.3.0)
+
+Niente da configurare. Quando Home Assistant ha un'entità `vacuum.*`, nella
+colonna di Casa compare la card «Robot» con stato, batteria e i pulsanti
+Avvia/Pausa e Base; toccala per il foglio completo:
+
+- **Comandi:** avvia, pausa, stop, base, trova, ognuno solo se il robot lo
+  supporta.
+- **Stanze:** le stanze che hai abbinato in Home Assistant (entità del
+  robot → impostazioni → *Map vacuum segments to areas*, Home Assistant
+  2026.3 e successivi; lo supportano Matter, Ecovacs, Roborock e un numero
+  crescente di altre integrazioni). Scegli le stanze e puliscile; ogni stanza
+  abbinata ha anche «Pulisci questa stanza» nel suo pannello.
+- **Modalità:** potenza di aspirazione e le impostazioni select/number del
+  robot.
+- **Manutenzione:** ultima pulizia, consumabili, azioni della base.
+
+Tutto tranne l'entità del robot e l'abbinamento delle stanze viene trovato
+sul dispositivo del robot: quello che un modello non espone semplicemente
+non compare. Mappe, avanzamento dell'asciugatura e passate dipendono dal
+modello e non sono inclusi. La card si nasconde da Impostazioni → Sezioni →
+Robot.
+
 ## Veicolo (opzionale)
 
 Non esiste un dominio Home Assistant che standardizzi la telematica

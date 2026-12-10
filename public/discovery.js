@@ -204,6 +204,73 @@ function discoverGardenIrrigation(states, registries) {
   return zones.length ? { zones, system } : null;
 }
 
+// --- robot vacuums (v2.3.0) ---------------------------------------------------
+// One entry per vacuum.* entity, plus what its device exposes around it. Only
+// the vacuum entity itself and HA's clean_area mapping are standard; the rest
+// is found on the same device by device_class / translation_key / entity
+// type, and simply missing when a model doesn't expose it.
+const VACUUM_FEATURES = { PAUSE: 4, STOP: 8, RETURN_HOME: 16, FAN_SPEED: 32, LOCATE: 512, CLEAN_SPOT: 1024, START: 8192 };
+const CONSUMABLE_RE = /lifespan|life_span|_left$|time_left|remaining|brush|filter|mop|dust_?bag|bag|sensor_dirty|blade|consumable/i;
+const STATION_RE = /station|dock|base/i;
+const LAST_AREA_RE = /stats_area|cleaning_area|last_clean.*area|clean.*area|^area$/i;
+const LAST_TIME_RE = /stats_time|cleaning_time|last_clean.*(duration|time)|clean.*duration/i;
+
+function discoverVacuums(states, registries) {
+  const entities = (registries && registries.entities) || [];
+  const devices = (registries && registries.devices) || [];
+  const deviceById = new Map(devices.map((d) => [d.id, d]));
+  const live = (id) => states && states[id] && states[id].state !== undefined;
+  const out = [];
+  for (const ent of entities) {
+    if (!ent.entity_id.startsWith('vacuum.') || ent.disabled_by || ent.hidden_by || !live(ent.entity_id)) continue;
+    const dev = ent.device_id ? deviceById.get(ent.device_id) : null;
+    const siblings = ent.device_id
+      ? entities.filter((e) => e.device_id === ent.device_id && e.entity_id !== ent.entity_id && !e.disabled_by && live(e.entity_id))
+      : [];
+    const key = (e) => (e.translation_key || '') + ' ' + e.entity_id;
+    const attr = (e, a) => (states[e.entity_id].attributes || {})[a];
+    const sensors = siblings.filter((e) => e.entity_id.startsWith('sensor.'));
+    const battery = sensors.find((e) => attr(e, 'device_class') === 'battery');
+    const lastArea = sensors.find((e) => LAST_AREA_RE.test(e.translation_key || '') && !/total/i.test(key(e)))
+      || sensors.find((e) => /m²|m2/.test(attr(e, 'unit_of_measurement') || '') && !/total/i.test(key(e)));
+    const lastTime = sensors.find((e) => LAST_TIME_RE.test(e.translation_key || '') && !/total/i.test(key(e)));
+    const station = sensors.find((e) => STATION_RE.test(e.translation_key || '') && attr(e, 'device_class') !== 'battery' && !attr(e, 'unit_of_measurement'));
+    const consumables = sensors.filter((e) => e !== battery && e !== lastArea && e !== lastTime && e !== station
+      && CONSUMABLE_RE.test(key(e)) && !/total|stats/i.test(key(e))
+      && (attr(e, 'unit_of_measurement') || attr(e, 'device_class') === 'duration'));
+    const buttons = siblings.filter((e) => e.entity_id.startsWith('button.') && !e.entity_category);
+    const settings = siblings.filter((e) => {
+      if (e.entity_category === 'diagnostic') return false;
+      if (e.entity_id.startsWith('select.')) {
+        const opts = attr(e, 'options');
+        return Array.isArray(opts) && opts.length >= 2 && opts.length <= 8 && !/map/i.test(key(e));
+      }
+      if (e.entity_id.startsWith('number.')) {
+        const min = Number(attr(e, 'min')), max = Number(attr(e, 'max')), step = Number(attr(e, 'step')) || 1;
+        return isFinite(min) && isFinite(max) && (max - min) / step <= 10;
+      }
+      return false;
+    });
+    const mapping = ent.options && ent.options.vacuum && ent.options.vacuum.area_mapping;
+    const areas = mapping ? Object.keys(mapping).filter((a) => (mapping[a] || []).length) : [];
+    out.push({
+      id: ent.entity_id,
+      name: friendlyName(states, ent.entity_id, (dev && (dev.name_by_user || dev.name)) || ent.entity_id),
+      deviceId: ent.device_id || null,
+      areaId: ent.area_id || deviceAreaId(dev, deviceById) || null,
+      battery: battery ? battery.entity_id : null,
+      lastArea: lastArea ? lastArea.entity_id : null,
+      lastTime: lastTime ? lastTime.entity_id : null,
+      station: station ? station.entity_id : null,
+      consumables: consumables.map((e) => e.entity_id),
+      buttons: buttons.map((e) => e.entity_id),
+      settings: settings.map((e) => e.entity_id),
+      areas
+    });
+  }
+  return out;
+}
+
 // --- smart plugs (v1.5.4) ---------------------------------------------------
 // A switch's relay state answers "is it energized" (`switch.x` = on), not
 // "is the appliance plugged into it actually running" — see CLAUDE.md's
@@ -334,6 +401,10 @@ function discoverRooms(states, registries, config, opts) {
   // twice" reasoning as claimedEntities above, just keyed by device instead
   // of by config.
   const switchPowerMap = powerSensorForSwitch(states, registries);
+  // v2.3.0 — a robot vacuum's own sensors, buttons and settings (battery,
+  // consumables, dock actions, work mode…) live in its sheet, not as room
+  // sensors of whatever room its dock is in.
+  const vacuumDevices = new Set(entities.filter((e) => e.entity_id.startsWith('vacuum.') && e.device_id && !e.disabled_by).map((e) => e.device_id));
 
   for (const ent of entities) {
     const exReason = isExcluded(ent);
@@ -349,6 +420,10 @@ function discoverRooms(states, registries, config, opts) {
     // and only changes which reason gets logged.
     if (claimedEntities.has(ent.entity_id)) {
       pushDiscard(ent, 'claimed_by_module', { module: claimedModules.get(ent.entity_id) || null });
+      continue;
+    }
+    if (ent.device_id && vacuumDevices.has(ent.device_id) && !ent.entity_id.startsWith('vacuum.')) {
+      pushDiscard(ent, 'claimed_by_module', { module: 'vacuum' });
       continue;
     }
     const device = ent.device_id ? deviceById.get(ent.device_id) : null;
@@ -816,14 +891,14 @@ function applyEntityVisibility(room, hiddenIds) {
 // config.js top-level module keys 1:1 (see live_dashboard_config.example.js);
 // onNow/quickActions (v2.1.0) are the two Casa cards in the desktop's left
 // column (and the same cards on mobile's Casa tab), hideable since issue #3.
-const MODULE_KEYS = ['energy', 'irrigation', 'cameras', 'appliances', 'vehicle', 'onNow', 'quickActions'];
+const MODULE_KEYS = ['energy', 'irrigation', 'cameras', 'vacuum', 'appliances', 'vehicle', 'onNow', 'quickActions'];
 
 // --- Casa home section order (v1.7.0) --------------------------------------
 // Only the three cards that already appear together as a linear stack on
 // both desktop (column 3) and mobile (the Casa tab) qualify for a shared
 // order — rooms and the onNow/quick-actions cards live in fixed positions
 // on both formats and are out of scope (see the v1.7.0 spec).
-const SECTION_ORDER_DEFAULT = ['alarm', 'energy', 'cameras'];
+const SECTION_ORDER_DEFAULT = ['alarm', 'energy', 'cameras', 'vacuum'];
 
 // Fuses a saved order (from prefs, or from config.js's own default) with a
 // default order, so a section unknown to `saved` — either never chosen by
@@ -896,7 +971,8 @@ window.CasaDiscovery = {
   SECTION_ORDER_DEFAULT, mergeSectionOrder,
   CONTROLLABLE_DOMAINS, DOMAIN_ICON, domainOf, isExcluded, friendlyName,
   powerSensorForSwitch, classifySwitchPower,
-  collectConfiguredEntityModules, findDuplicateDevices, discoverGardenIrrigation, deviceAreaId
+  collectConfiguredEntityModules, findDuplicateDevices, discoverGardenIrrigation, deviceAreaId,
+  discoverVacuums, VACUUM_FEATURES
 };
 
 })();

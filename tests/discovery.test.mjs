@@ -207,3 +207,61 @@ test('discoverRooms: entities on 2026.12 child devices keep the parent area', ()
   assert.equal(D.resolveEntityArea('switch.plug_ch1', registries), 'kitchen');
   assert.equal(D.findDuplicateDevices(registries).length, 0, 'a child without its own area is not an orphan');
 });
+
+// v2.3.0 — a robot vacuum and its device, shaped like a real Ecovacs install.
+function vacuumFixture() {
+  const st = {
+    'vacuum.t50': { state: 'docked', attributes: { supported_features: 12860, fan_speed_list: ['quiet', 'max'] } },
+    'sensor.t50_batteria': { state: '81', attributes: { device_class: 'battery', unit_of_measurement: '%' } },
+    'sensor.t50_area_pulita': { state: '27', attributes: { unit_of_measurement: 'm²' } },
+    'sensor.t50_total_area': { state: '900', attributes: { unit_of_measurement: 'm²' } },
+    'sensor.t50_durata': { state: '35', attributes: { unit_of_measurement: 'min', device_class: 'duration' } },
+    'sensor.t50_station_state': { state: 'drying_mop', attributes: { device_class: 'enum' } },
+    'sensor.t50_filtro': { state: '45', attributes: { unit_of_measurement: '%' } },
+    'button.t50_svuota': { state: 'unknown', attributes: {} },
+    'button.t50_relocate': { state: 'unknown', attributes: {} },
+    'select.t50_work_mode': { state: 'vacuum', attributes: { options: ['vacuum', 'mop', 'vacuum_and_mop'] } },
+    'select.t50_active_map': { state: 'a', attributes: { options: ['a', 'b'] } },
+    'image.t50_mappa': { state: '2026-12-10', attributes: {} }
+  };
+  const dev = 'robot';
+  const e = (entity_id, extra) => Object.assign({ entity_id, device_id: dev }, extra || {});
+  const entities = [
+    e('vacuum.t50', { options: { vacuum: { area_mapping: { soggiorno: ['1'], bagno: ['2'], cucina: [] } } } }),
+    e('sensor.t50_batteria', { entity_category: 'diagnostic' }),
+    e('sensor.t50_area_pulita', { translation_key: 'stats_area' }),
+    e('sensor.t50_total_area', { translation_key: 'total_stats_area' }),
+    e('sensor.t50_durata', { translation_key: 'stats_time' }),
+    e('sensor.t50_station_state', { translation_key: 'station_state' }),
+    e('sensor.t50_filtro', { translation_key: 'lifespan_filter', entity_category: 'diagnostic' }),
+    e('button.t50_svuota', { translation_key: 'station_action_empty_dustbin' }),
+    e('button.t50_relocate', { translation_key: 'relocate', entity_category: 'config' }),
+    e('select.t50_work_mode', { translation_key: 'work_mode', entity_category: 'config' }),
+    e('select.t50_active_map', { translation_key: 'active_map', entity_category: 'config' }),
+    e('image.t50_mappa', { translation_key: 'map' })
+  ];
+  return { st, registries: { areas: [{ area_id: 'lavanderia', name: 'Lavanderia' }], devices: [{ id: dev, area_id: 'lavanderia', name: 'T50' }], entities } };
+}
+
+test('discoverVacuums: robot, battery, stats, dock, consumables, settings, mapped areas', () => {
+  const { st, registries } = vacuumFixture();
+  const [r] = D.discoverVacuums(st, registries);
+  assert.equal(r.id, 'vacuum.t50');
+  assert.equal(r.areaId, 'lavanderia');
+  assert.equal(r.battery, 'sensor.t50_batteria');
+  assert.equal(r.lastArea, 'sensor.t50_area_pulita', 'not the total');
+  assert.equal(r.lastTime, 'sensor.t50_durata');
+  assert.equal(r.station, 'sensor.t50_station_state');
+  assert.deepEqual(plain(r.consumables), ['sensor.t50_filtro']);
+  assert.deepEqual(plain(r.buttons), ['button.t50_svuota'], 'config buttons stay out');
+  assert.deepEqual(plain(r.settings), ['select.t50_work_mode'], 'map selects stay out');
+  assert.deepEqual(plain(r.areas), ['soggiorno', 'bagno'], 'areas with no segment stay out');
+});
+
+test('discoverRooms: a robot device entities are not room sensors', () => {
+  const { st, registries } = vacuumFixture();
+  const res = D.discoverRooms(st, registries, {});
+  const room = res.rooms.find((x) => x.id === 'lavanderia');
+  assert.deepEqual(plain(room.vacuum.map((v) => v[0])), ['vacuum.t50']);
+  assert.equal((room.sensors || []).length, 0);
+});

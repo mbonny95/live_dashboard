@@ -314,6 +314,32 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </sc-if>
 </sc-if>
+<sc-if value="{{ sec.isVacuum }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ hasVacuum }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ vacCards }}" as="v" hint-placeholder-count="1">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px;flex:none">
+<button onClick="{{ v.open }}" style="display:flex;align-items:center;gap:11px;width:100%;background:transparent;padding:0;text-align:left;margin-bottom:13px;min-height:44px">
+<svg width="21" height="21" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-bot"></use></svg>
+<span style="flex:1;min-width:0">
+<span style="display:block;font:600 14px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ v.name }}</span>
+<span data-tone="{{ v.tone }}" style="display:block;font:600 11px/1.3 var(--font-body);margin-top:3px">{{ v.status }}</span>
+</span>
+<sc-if value="{{ v.hasBattery }}" hint-placeholder-val="{{ false }}">
+<span style="font:600 11.5px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:7px 11px;flex:none">{{ v.battery }}</span>
+</sc-if>
+<svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-chev"></use></svg>
+</button>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+<sc-for list="{{ v.controls }}" as="c" hint-placeholder-count="2">
+<button onClick="{{ c.run }}" style="height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{ c.opacity }}">
+<svg width="15" height="15" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>{{ c.label }}
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</sc-if>
+</sc-if>
 </sc-for>
 
 </div>
@@ -361,6 +387,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:11px;margin-top:12px">
 
+<sc-if value="{{ r.hasVacClean }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ r.vacCleanRoom }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;border-radius:18px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 13px/1 var(--font-body);margin-bottom:0">
+<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bot"></use></svg>{{ r.vacCleanLabel }}
+</button>
+</sc-if>
 <sc-if value="{{ r.hasSensors }}" hint-placeholder-val="{{ false }}">
 <div data-m="two">
 <sc-for list="{{ r.sensors }}" as="s" hint-placeholder-count="2">
@@ -1321,6 +1352,118 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </sc-if>
 
+<!-- v2.3.0 — robot vacuum sheet; values from casa-core.js vmVacuum(). -->
+<sc-if value="{{ vacOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ vacClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:52;animation:fade .18s ease"></div>
+<div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:53;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;color:var(--tx)">
+<div style="width:min(560px,100%);max-height:90vh;overflow-y:auto;background:var(--page);box-shadow:0 -18px 44px rgba(20,24,30,.24);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:rise .22s cubic-bezier(.22,1,.36,1)">
+<div style="display:flex;align-items:center;gap:13px">
+<div style="width:52px;height:52px;border-radius:20px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<svg width="24" height="24" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bot"></use></svg>
+</div>
+<div style="flex:1;min-width:0">
+<div style="font-family:var(--font-heading);font-size:22px;line-height:1.15">{{ vacTitle }}</div>
+<div style="font:500 12.5px/1.35 var(--font-body);color:var(--tx2);margin-top:3px">{{ vacStatus }}</div>
+</div>
+<sc-if value="{{ vacHasBattery }}" hint-placeholder-val="{{ false }}">
+<span style="font:600 12px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:8px 12px;flex:none">{{ vacBattery }}</span>
+</sc-if>
+<button onClick="{{ vacClose }}" title="{{ S.settingsBack }}" style="width:48px;height:48px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
+</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px">
+<sc-for list="{{ vacControls }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.run }}" style="height:64px;border-radius:18px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;opacity:{{ c.opacity }}">
+<svg width="18" height="18" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>{{ c.label }}
+</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+<sc-for list="{{ vacTabs }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.go }}" data-sel="{{ t.sel }}" style="border-radius:999px;padding:0 18px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ vacTabRooms }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px">
+<sc-for list="{{ vacRooms }}" as="r" hint-placeholder-count="6">
+<button onClick="{{ r.toggle }}" data-sel="{{ r.sel }}" style="height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);display:flex;align-items:center;gap:9px;padding:0 12px;text-align:left;min-width:0">
+<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ r.iconRef }}"></use></svg>
+<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:9px;margin-top:12px">
+<button onClick="{{ vacAllRooms }}" style="height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);padding:0 18px">{{ vacAllLabel }}</button>
+<button onClick="{{ vacClean }}" style="flex:1;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:700 13px/1 var(--font-body);opacity:{{ vacCleanOpacity }}">{{ vacCleanLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ vacTabModes }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ vacHasFan }}" hint-placeholder-val="{{ false }}">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacSuctionLabel }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ vacFan }}" as="f" hint-placeholder-count="4">
+<button onClick="{{ f.set }}" data-sel="{{ f.sel }}" style="border-radius:999px;padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ f.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-for list="{{ vacSettings }}" as="st" hint-placeholder-count="2">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ st.label }}</div>
+<sc-if value="{{ st.isSelect }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ st.options }}" as="o" hint-placeholder-count="3">
+<button onClick="{{ o.set }}" data-sel="{{ o.sel }}" style="border-radius:999px;padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ o.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ st.isNumber }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px">
+<button onClick="{{ st.dec }}" style="width:48px;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">−</button>
+<span style="min-width:52px;text-align:center;font-family:var(--font-heading);font-size:22px">{{ st.val }}</span>
+<button onClick="{{ st.inc }}" style="width:48px;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">+</button>
+</div>
+</sc-if>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ vacTabCare }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ vacHasStats }}" hint-placeholder-val="{{ false }}">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacLastJobLabel }}</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{ vacStats }}" as="x" hint-placeholder-count="2">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:18px;padding:12px 14px">
+<div style="font-family:var(--font-heading);font-size:20px;line-height:1.1">{{ x.val }}</div>
+<div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ x.label }}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ vacHasCare }}" hint-placeholder-val="{{ false }}">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacConsumablesLabel }}</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ vacCare }}" as="x" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:0 14px;min-height:46px">
+<span style="flex:1;min-width:0;font:600 12.5px/1.3 var(--font-body)">{{ x.label }}</span>
+<span style="font:700 13px/1 var(--font-body);color:{{ x.low }}">{{ x.val }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ vacHasButtons }}" hint-placeholder-val="{{ false }}">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacStationLabel }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ vacButtons }}" as="b" hint-placeholder-count="3">
+<button onClick="{{ b.run }}" style="border-radius:16px;padding:0 16px;height:46px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ b.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{ diagOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ diagClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:50;animation:fade .18s ease"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:51;inset:0;display:grid;place-items:center;padding:18px;pointer-events:none;color:var(--tx)">
@@ -1645,7 +1788,7 @@ class Component extends window.CasaCore.base(DCLogic) {
       extras: extraTuples.map((x) => {
         const s = this.s(x[0]);
         const live = s !== 'unavailable' && s !== 'unknown';
-        return { id: x[0], name: x[1], icon: x[2], iconRef: this._bindAttr('href', x[2]), quiet: !live, val: !live ? this.t('common.unreachable') : (this.unit(x[0]) ? this.val(x[0], 1) : s) };
+        return { id: x[0], name: x[1], icon: x[2], iconRef: this._bindAttr('href', x[2]), quiet: !live, val: !live ? this.t('common.unreachable') : (this.unit(x[0]) ? this.val(x[0], 1) : x[0].startsWith('vacuum.') ? this._vacStatus(x[0]) : s) };
       })
     };
   }
@@ -1745,7 +1888,7 @@ class Component extends window.CasaCore.base(DCLogic) {
     // Casa home section order (v1.7.0) — same computation as desktop; see
     // that file's comment for the rationale.
     const casaSections = this.SECTION_ORDER().map((id) => ({
-      id, isAlarm: id === 'alarm', isEnergy: id === 'energy', isCameras: id === 'cameras'
+      id, isAlarm: id === 'alarm', isEnergy: id === 'energy', isCameras: id === 'cameras', isVacuum: id === 'vacuum'
     }));
     const snapTick = this.state.snapTick;
     const camList = camsRaw.map((c) => {
@@ -1879,6 +2022,7 @@ class Component extends window.CasaCore.base(DCLogic) {
       const quick = statusPills.concat(sensorPills).sort((a, b) => a.prio - b.prio).slice(0, 4);
       const chevIcon = isOpen ? '#i-up' : '#i-down';
       const base = {
+        ...this.vacRoomAction(r.id),
         id: r.id, name: r.name, icon: r.icon, iconRef: this._bindAttr('href', r.icon), sub: this.roomSummary(r), active: busy,
         stroke: busy ? 'var(--acc)' : 'var(--tx2)', isOpen, chev: chevIcon, chevRef: this._bindAttr('href', chevIcon),
         hasLight: (r.lights || []).length > 0, lightOn, hasCovers: (r.covers || []).length > 0,
@@ -2131,6 +2275,7 @@ class Component extends window.CasaCore.base(DCLogic) {
       pinKeyDown: (e) => { if (e.key === 'Enter') pinSubmit(); else if (e.key === 'Escape') pinCancel(); },
       onCount: activeItems.length, activeItems, nothingOn: activeItems.length === 0,
       ...this.vmClimateHistory(),
+      ...this.vmVacuum(),
       ...casaCols, showQuickCovers: ALL_COVERS.length > 0 && casaCols.showQuickActions,
       someLit: litCount > 0, hasAnyCovers: ALL_COVERS.length > 0,
       allLightsOff: () => this.call('light', 'turn_off', { entity_id: ALL_LIGHTS }),

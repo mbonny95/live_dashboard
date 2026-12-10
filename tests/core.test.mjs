@@ -402,3 +402,37 @@ test('IRRIGATION: explicit zones win over Garden Irrigation discovery', () => {
   c.cfg = { irrigation: { zones: [{ name: 'Manual', moisture: 'sensor.m' }] } };
   assert.equal(c.IRRIGATION().zones[0].name, 'Manual');
 });
+
+test('vmVacuum: card controls by supported features, sheet tabs, clean_area', () => {
+  const st = {
+    'vacuum.t50': { state: 'docked', attributes: { supported_features: 12860, fan_speed: 'quiet', fan_speed_list: ['quiet', 'max'], friendly_name: 'T50' } },
+    'sensor.t50_batteria': { state: '81', attributes: {} }
+  };
+  const c = make({ st });
+  c.s = (id) => st[id].state;
+  c.at = (id, a) => (st[id].attributes || {})[a];
+  c.fn = (id) => (st[id].attributes || {}).friendly_name || id;
+  c.MODULE_VISIBLE = () => true;
+  c.ROOMS_RESULT = () => ({ rooms: [{ id: 'soggiorno', name: 'Soggiorno', icon: '#i-sofa' }], overflow: [] });
+  c.registries = { areas: [{ area_id: 'bagno', name: 'Bagno' }] };
+  c.setState = (patch) => { c.state = Object.assign({}, c.state, patch); };
+  c.discovery = Object.assign({}, CasaDiscovery, { discoverVacuums: () => [{ id: 'vacuum.t50', name: 'T50', battery: 'sensor.t50_batteria',
+    areas: ['soggiorno', 'bagno'], settings: [], consumables: [], buttons: [], lastArea: null, lastTime: null, station: null }] });
+  let vm = c.vmVacuum();
+  assert.equal(vm.hasVacuum, true);
+  assert.equal(JSON.stringify(vm.vacCards[0].controls.map((x) => x.key)), '["start","base"]');
+  assert.equal(vm.vacCards[0].battery, '81%');
+  vm.vacCards[0].open();
+  vm = c.vmVacuum();
+  assert.equal(vm.vacOpen, true);
+  assert.equal(JSON.stringify(vm.vacTabs.map((t) => t.label)), '["vacuum.tabRooms","vacuum.tabModes"]');
+  assert.equal(JSON.stringify(vm.vacRooms.map((r) => r.name)), '["Soggiorno","Bagno"]');
+  vm.vacRooms[1].toggle();
+  vm = c.vmVacuum();
+  vm.vacClean();
+  assert.equal(JSON.stringify(c.calls.pop()), JSON.stringify({ domain: 'vacuum', service: 'clean_area', data: { entity_id: 'vacuum.t50', cleaning_area_id: ['bagno'] } }));
+  st['vacuum.t50'].state = 'cleaning';
+  assert.equal(JSON.stringify(c.vmVacuum().vacCards[0].controls.map((x) => x.key)), '["pause","base"]');
+  assert.equal(c.vacRoomAction('soggiorno').hasVacClean, true);
+  assert.equal(c.vacRoomAction('cucina').hasVacClean, false);
+});

@@ -3,10 +3,45 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-10
 
 ### Added
 
+- **Robot vacuums, on any model.** A "Robot" card in the Casa column (the
+  Casa tab on mobile) appears when Home Assistant has a vacuum, with its
+  status, battery and the Start/Pause and Dock buttons; it can be reordered
+  and hidden in Settings → Sections like the other cards. Tapping it opens
+  a sheet with the controls the robot declares (start, pause, stop, dock,
+  locate) and up to three tabs, each shown only when the robot has
+  something for it:
+  - **Rooms:** the rooms mapped in Home Assistant's "Map vacuum segments to
+    areas" (2026.3+, supported by Matter, Ecovacs, Roborock and others),
+    with the dashboard's own room icons; pick some and clean them with
+    `vacuum.clean_area`.
+  - **Modes:** suction power, plus the robot's own select and number
+    settings (work mode, water level, auto-empty frequency…).
+  - **Maintenance:** last clean (area and duration), consumables with their
+    remaining life (highlighted at 10% or less) and the dock's actions
+    (empty, wash mop, dry mop…).
+  Battery, consumables, dock state and settings are found on the robot's
+  device by device class, translation key and entity type, so nothing needs
+  configuring; whatever a model doesn't expose simply isn't shown. Common
+  option values are translated (Quiet → Silenziosa, Vacuum and mop → Aspira
+  e lava…).
+- **"Clean this room"** in the panel of every room mapped to a robot.
+
+### Changed
+
+- A robot's own sensors, buttons and settings are no longer listed as
+  sensors of the room its dock is in: they live in the robot's sheet. The
+  robot's row in that room shows its translated status ("Docked") instead
+  of Home Assistant's raw state.
+
+### Added (demo)
+
+- Demo: the robot vacuum now has a battery, dock state and actions,
+  consumables, modes and a room mapping, so the Robot card and sheet can be
+  tried without a real robot.
 - Demo: new scenario `?demo&scenario=child-devices`, a two-channel plug
   registered the way Home Assistant 2026.12 does it (a main device in the
   kitchen, one child device per channel with no area of its own), to see
