@@ -208,6 +208,26 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(
 
 <sc-if value="{{ showLeftCol }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+<!-- v2.3.0 — on the wide layout the alarm sits on top of the left column (see casaSections). -->
+<sc-if value="{{ hasAlarm }}" hint-placeholder-val="{{ true }}">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:26px;padding:18px;flex:none">
+<div style="display:flex;align-items:center;gap:11px;margin-bottom:13px">
+<svg width="21" height="21" fill="none" stroke="{{ alarmStroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"></use></svg>
+<div style="flex:1">
+<div style="font:600 14px/1.2 var(--font-body)">{{ S.alarm }}</div>
+<div data-tone="{{ alarmTone }}" style="font:600 11px/1.3 var(--font-body);margin-top:3px">{{ alarmLabel }}</div>
+</div>
+</div>
+<div data-r="btns">
+<sc-for list="{{ alarmBtns }}" as="b" hint-placeholder-count="3">
+<button onClick="{{ b.run }}" data-sel="{{ b.sel }}" style="height:44px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2)">{{ b.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ hasAlarmCodeNote }}" hint-placeholder-val="{{ false }}">
+<div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-top:10px">{{ alarmCodeNote }}</div>
+</sc-if>
+</div>
+</sc-if>
 <sc-if value="{{ showOnNow }}" hint-placeholder-val="{{ true }}">
 <div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:26px;padding:18px;flex:1;min-height:0;display:flex;flex-direction:column">
 <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:13px;flex:none">
@@ -479,33 +499,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(
 </sc-for>
 </div>
 <div style="font:500 11px/1.35 var(--font-body);color:var(--tx2);text-align:center;margin-top:9px">{{ ringCompactSummary }}</div>
-<sc-if value="{{ hasHourlyStrip }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:12px 12px 9px;margin-top:9px">
-<div style="display:flex;align-items:stretch;gap:2px;height:64px">
-<sc-for list="{{ hourlyBars }}" as="b" hint-placeholder-count="24">
-<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px">
-<sc-if value="{{ b.hasFeed }}" hint-placeholder-val="{{ false }}">
-<div style="height:{{ b.feedH }};border-radius:{{ b.feedRadius }};background:var(--feed)" title="{{ b.title }}"></div>
-</sc-if>
-<sc-if value="{{ b.hasGrid }}" hint-placeholder-val="{{ false }}">
-<div style="height:{{ b.gridH }};border-radius:{{ b.gridRadius }};background:var(--acc)" title="{{ b.title }}"></div>
-</sc-if>
-<sc-if value="{{ b.hasAuto }}" hint-placeholder-val="{{ false }}">
-<div style="height:{{ b.autoH }};border-radius:{{ b.autoRadius }};background:var(--sage)" title="{{ b.title }}"></div>
-</sc-if>
-</div>
-</sc-for>
-</div>
-<div style="display:flex;justify-content:space-between;margin-top:7px;font:600 9px/1 var(--font-body);color:var(--tx2);letter-spacing:.05em">
-<sc-for list="{{ hourlyAxisLabels }}" as="a" hint-placeholder-count="5">
-<span>{{ a }}</span>
-</sc-for>
-</div>
-</div>
-<sc-if value="{{ hasHourlyPeak }}" hint-placeholder-val="{{ false }}">
-<div style="font:500 10px/1.4 var(--font-body);color:var(--tx2);text-align:center;margin-top:5px">{{ hourlyPeakLabel }}</div>
-</sc-if>
-</sc-if>
 </sc-if>
 <sc-if value="{{ hasOldRing }}" hint-placeholder-val="{{ true }}">
 <div style="position:relative;width:124px;height:124px;margin:0 auto 11px;border-radius:999px;box-shadow:var(--nu-ins);display:grid;place-items:center;flex:none">
@@ -609,25 +602,23 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(
 <sc-if value="{{ sec.isVacuum }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ hasVacuum }}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{ vacCards }}" as="v" hint-placeholder-count="1">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:26px;padding:18px;flex:none">
-<button onClick="{{ v.open }}" style="display:flex;align-items:center;gap:11px;width:100%;background:transparent;padding:0;text-align:left;margin-bottom:13px;min-height:44px">
+<!-- v2.3.0 — one row on the wide layout: the full controls are in the sheet. -->
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:26px;padding:12px 12px 12px 16px;flex:none;display:flex;align-items:center;gap:10px">
+<button onClick="{{ v.open }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:11px;background:transparent;padding:0;text-align:left;min-height:48px">
 <svg width="21" height="21" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-bot"></use></svg>
 <span style="flex:1;min-width:0">
 <span style="display:block;font:600 14px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ v.name }}</span>
-<span data-tone="{{ v.tone }}" style="display:block;font:600 11px/1.3 var(--font-body);margin-top:3px">{{ v.status }}</span>
+<span data-tone="{{ v.tone }}" style="display:block;font:600 11px/1.3 var(--font-body);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ v.status }}</span>
 </span>
 <sc-if value="{{ v.hasBattery }}" hint-placeholder-val="{{ false }}">
-<span style="font:600 11.5px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:7px 11px;flex:none">{{ v.battery }}</span>
+<span style="font:600 11.5px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:7px 10px;flex:none">{{ v.battery }}</span>
 </sc-if>
-<svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-chev"></use></svg>
 </button>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
-<sc-for list="{{ v.controls }}" as="c" hint-placeholder-count="2">
-<button onClick="{{ c.run }}" style="height:44px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{ c.opacity }}">
+<sc-for list="{{ v.primary }}" as="c" hint-placeholder-count="1">
+<button onClick="{{ c.run }}" title="{{ c.label }}" style="height:48px;padding:0 14px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;align-items:center;gap:7px;flex:none">
 <svg width="15" height="15" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>{{ c.label }}
 </button>
 </sc-for>
-</div>
 </div>
 </sc-for>
 </sc-if>
@@ -772,6 +763,38 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:4px solid var(
 
 <sc-if value="{{ tabEnergia }}" hint-placeholder-val="{{ false }}">
 <div data-screen-label="Energia" style="display:flex;flex-direction:column;gap:14px;height:100%;min-height:0">
+
+<!-- v2.3.0 — the hourly strip, on camera installs: the compact home card no longer has room for it. -->
+<sc-if value="{{ hasHourlyStripTab }}" hint-placeholder-val="{{ false }}">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px 18px;flex:none">
+<div style="font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin-bottom:4px">{{ hourlyStripTitle }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:12px 12px 9px;margin-top:9px">
+<div style="display:flex;align-items:stretch;gap:2px;height:64px">
+<sc-for list="{{ hourlyBars }}" as="b" hint-placeholder-count="24">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px">
+<sc-if value="{{ b.hasFeed }}" hint-placeholder-val="{{ false }}">
+<div style="height:{{ b.feedH }};border-radius:{{ b.feedRadius }};background:var(--feed)" title="{{ b.title }}"></div>
+</sc-if>
+<sc-if value="{{ b.hasGrid }}" hint-placeholder-val="{{ false }}">
+<div style="height:{{ b.gridH }};border-radius:{{ b.gridRadius }};background:var(--acc)" title="{{ b.title }}"></div>
+</sc-if>
+<sc-if value="{{ b.hasAuto }}" hint-placeholder-val="{{ false }}">
+<div style="height:{{ b.autoH }};border-radius:{{ b.autoRadius }};background:var(--sage)" title="{{ b.title }}"></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:7px;font:600 9px/1 var(--font-body);color:var(--tx2);letter-spacing:.05em">
+<sc-for list="{{ hourlyAxisLabels }}" as="a" hint-placeholder-count="5">
+<span>{{ a }}</span>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ hasHourlyPeak }}" hint-placeholder-val="{{ false }}">
+<div style="font:500 10px/1.4 var(--font-body);color:var(--tx2);text-align:center;margin-top:5px">{{ hourlyPeakLabel }}</div>
+</sc-if>
+</div>
+</sc-if>
 
 <sc-if value="{{ hasPowerCells }}" hint-placeholder-val="{{ true }}">
 <div data-r="cells" style="flex:none">
@@ -2089,7 +2112,11 @@ class Component extends window.CasaCore.base(DCLogic) {
     // whatever order the user (or config.js) picked; each still gates on
     // its own hasX flag, so a hidden section just renders nothing at its
     // position rather than leaving a gap.
-    const casaSections = this.SECTION_ORDER().map((id) => ({
+    // v2.3.0 — with the left column showing, the alarm lives on top of it
+    // (the right column ran past the screen on a 10.9" tablet); without it,
+    // the alarm goes back into the ordered sections.
+    const alarmLeft = this.vmCasaColumns().showLeftCol;
+    const casaSections = this.SECTION_ORDER().filter((id) => !(alarmLeft && id === 'alarm')).map((id) => ({
       id, isAlarm: id === 'alarm', isEnergy: id === 'energy', isCameras: id === 'cameras', isVacuum: id === 'vacuum'
     }));
     // The Fotovoltaico card only shrinks when a Sorveglianza card needs the
@@ -2788,6 +2815,7 @@ class Component extends window.CasaCore.base(DCLogic) {
       camLayerVideo, camVideoRef, camLayerSnapshot, camStreamSrcRef: this._bindAttr('src', camStreamSrc), camNoStream, camShowBadge, camBadgeLabel,
       camCountdown, closeCam: () => this._closeCam(),
       hasEnergy, energyCompact, energyNormal,
+      hasHourlyStripTab: hasHourlyStrip && energyCompact, hourlyStripTitle: this.t('energy.last24h'),
       energyEmptyState, energyMissingLabel, openEnergySettings, energyTabChart,
       hasNewRing, hasInnerRing, hasOldRing: !hasNewRing && !energyEmptyState,
       outerSelfArc: hasOuterRing ? outerSelf.dasharray : '', outerSelfOffset: hasOuterRing ? outerSelf.dashoffset : '0', outerSelfCap: hasOuterRing ? outerSelf.cap : 'butt',

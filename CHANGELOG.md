@@ -32,6 +32,19 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- **The wide home fits a 10.9" tablet without scrolling.** On an iPad Air
+  in landscape (1180×820) the right column ran about 265 px past the
+  screen. Nothing was made smaller; things moved:
+  - the alarm sits on top of the left column ("Things on now" grows to fit
+    what's below it). With the left column hidden, it goes back into the
+    ordered sections on the right;
+  - on camera installs the Solar card no longer carries the hourly strip:
+    it moves to the Energy tab, under "Last 24 hours" (installs without
+    cameras keep it in the card, where there is room);
+  - the Robot card is a single row (name, status, battery, Start); the full
+    controls are one tap away in its sheet.
+  Measured on a real install at 1180×820: all three columns end at 798 px.
+  The mobile layout is unchanged.
 - A robot's own sensors, buttons and settings are no longer listed as
   sensors of the room its dock is in: they live in the robot's sheet. The
   robot's row in that room shows its translated status ("Docked") instead

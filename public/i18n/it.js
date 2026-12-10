@@ -251,6 +251,7 @@ window.CasaStrings = window.CasaStrings || {}; window.CasaStrings.it = {
   'vacuum.opt.mop_after_vacuum': 'Lava dopo aver aspirato', 'vacuum.opt.low': 'Bassa', 'vacuum.opt.medium': 'Media', 'vacuum.opt.high': 'Alta',
   'vacuum.opt.washing': 'Lavaggio mop', 'vacuum.opt.drying': 'Asciugatura mop', 'vacuum.opt.drying_mop': 'Asciugatura mop', 'vacuum.opt.emptying': 'Svuotamento',
   'vacuum.opt.charging': 'In carica',
+  'energy.last24h': 'Ultime 24 ore',
   'module.onNow': 'Cose accese',
 
   'vacuum.cleaning': 'in pulizia', 'vacuum.name': 'Aspirapolvere', 'vacuum.returning': 'in rientro',

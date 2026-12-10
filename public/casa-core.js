@@ -2059,7 +2059,7 @@ function base(DCLogic) {
       return {
         id: r.id, name: r.name, status: this._vacStatus(r.id) + (station ? ' · ' + station : ''),
         tone: this.s(r.id) === 'error' ? 'alert' : this.s(r.id) === 'cleaning' ? 'warn' : 'ok',
-        battery: pct(r.battery), hasBattery: !!pct(r.battery), controls: ctl, open: () => this.VAC_OPEN(r.id)
+        battery: pct(r.battery), hasBattery: !!pct(r.battery), controls: ctl, primary: ctl.slice(0, 1), open: () => this.VAC_OPEN(r.id)
       };
     });
     const out = { hasVacuum: robots.length > 0, vacCards, vacOpen: false, vacClose: () => this.VAC_CLOSE(),

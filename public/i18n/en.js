@@ -251,6 +251,7 @@ window.CasaStrings = window.CasaStrings || {}; window.CasaStrings.en = {
   'vacuum.opt.mop_after_vacuum': 'Mop after vacuum', 'vacuum.opt.low': 'Low', 'vacuum.opt.medium': 'Medium', 'vacuum.opt.high': 'High',
   'vacuum.opt.washing': 'Washing mop', 'vacuum.opt.drying': 'Drying mop', 'vacuum.opt.drying_mop': 'Drying mop', 'vacuum.opt.emptying': 'Emptying',
   'vacuum.opt.charging': 'Charging',
+  'energy.last24h': 'Last 24 hours',
   'module.onNow': 'Things on now',
 
   'vacuum.cleaning': 'cleaning', 'vacuum.name': 'Vacuum', 'vacuum.returning': 'returning to base',
