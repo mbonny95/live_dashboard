@@ -423,7 +423,20 @@ const SCENARIOS = [
     patchConfig(cfg) {
       cfg.irrigation = null;
       return cfg;
-    } }
+    } },
+  // v2.2.1 — a two-channel plug the way Home Assistant 2026.12 registers it:
+  // the main device in the kitchen, one child device per channel with no
+  // area of its own (parent_device_id), each channel's switch on its child.
+  { id: 'child-devices', name: 'Presa a due canali (HA 2026.12)',
+    add: [
+      Object.assign(entity('switch.presa_cucina_canale_1', null, 'on', { friendly_name: 'Macchina del caffè' }), { registry: { device_id: 'plug_ch1' } }),
+      Object.assign(entity('switch.presa_cucina_canale_2', null, 'off', { friendly_name: 'Bollitore' }), { registry: { device_id: 'plug_ch2' } })
+    ],
+    devices: [
+      { id: 'plug_main', area_id: 'cucina', name: 'Presa doppia', name_by_user: null, parent_device_id: null },
+      { id: 'plug_ch1', area_id: null, name: 'Channel 1', name_by_user: null, parent_device_id: 'plug_main' },
+      { id: 'plug_ch2', area_id: null, name: 'Channel 2', name_by_user: null, parent_device_id: 'plug_main' }
+    ] }
 ];
 const DEMO_ALARM_CODE = '1234';
 const SCENARIO_MAP = {};

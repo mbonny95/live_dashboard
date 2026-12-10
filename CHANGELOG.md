@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Demo: new scenario `?demo&scenario=child-devices`, a two-channel plug
+  registered the way Home Assistant 2026.12 does it (a main device in the
+  kitchen, one child device per channel with no area of its own), to see
+  the 2.2.1 fix without real hardware.
+
 ## [2.2.1] - 2026-12-10
 
 ### Fixed
