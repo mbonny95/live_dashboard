@@ -24,7 +24,7 @@ Energy and Irrigation views. No Lovelace cards, no YAML dashboard config — it
 discovers your rooms and entities from Home Assistant's own registries and
 draws itself.
 
-![Casa view, demo mode](docs/screenshots/casa.png)
+![Home view on a 10.9" tablet, demo mode](docs/screenshots/casa-en.png)
 
 **Try it without installing anything:** clone this repo and open
 `public/dash_neumo.html?demo` in a browser — works straight from `file://`,
