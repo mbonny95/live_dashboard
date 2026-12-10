@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Room cleaning on Ecovacs robots that reject Home Assistant's
+  `clean_area`.** On DEEBOT T50/T80-class models HA sends room cleaning as
+  `clean_V2` with `spotArea`, which the Ecovacs cloud refuses with code
+  20011 "unknown type" (home-assistant/core#165933), so "Clean N rooms" and
+  "Clean this room" did nothing. For Ecovacs robots the dashboard now sends
+  the `freeClean` form those models accept (`1,<room>` per room), built from
+  HA's own room mapping. Other robots still use `vacuum.clean_area`. To be
+  removed once DeebotUniverse/client.py#1982 is released in HA.
+
 ## [2.3.1] - 2026-12-10
 
 ### Added
