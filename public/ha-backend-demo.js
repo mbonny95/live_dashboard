@@ -448,6 +448,16 @@ const SCENARIOS = [
   // v2.2.1 — a two-channel plug the way Home Assistant 2026.12 registers it:
   // the main device in the kitchen, one child device per channel with no
   // area of its own (parent_device_id), each channel's switch on its child.
+  // v2.3.0 — a typical evening in a typical house: one camera and a couple
+  // of things on, so the wide home fits a 10.9" tablet (1180×820) with the
+  // Robot card in view.
+  { id: 'tablet', name: 'Tablet 10,9" (una telecamera)',
+    removeIds: ['camera.ingresso', 'camera.corridoio', 'camera.soggiorno', 'camera.cucina', 'camera.garage'],
+    states: {
+      'light.cucina': { state: 'off' },
+      'light.studio': { state: 'off' },
+      'media_player.soggiorno_tv': { state: 'off' }
+    } },
   { id: 'child-devices', name: 'Presa a due canali (HA 2026.12)',
     add: [
       Object.assign(entity('switch.presa_cucina_canale_1', null, 'on', { friendly_name: 'Macchina del caffè' }), { registry: { device_id: 'plug_ch1' } }),

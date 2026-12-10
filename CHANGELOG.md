@@ -3,6 +3,26 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Demo: new scenario `?demo&scenario=tablet`, the demo house with a single
+  camera and a couple of things on, the way most installs look: the wide
+  home then fits a 10.9" tablet (1180×820) with the Robot card in view.
+
+### Fixed
+
+- **The rooms scroll inside their column again on the wide home.** The
+  home grid grew to the height of every room, so with more rooms than fit
+  the whole page scrolled, the left and right columns stretched with empty
+  space, and cards at the bottom of the right column (the Robot card) went
+  below the screen. The grid now takes the screen's height and the room list
+  scrolls on its own, as it was meant to. Short screens (under 700 px) keep
+  scrolling the whole page as before.
+- The robot sheet said "Clean 1 rooms" with one room picked; it now says
+  "Clean 1 room" ("Pulisci 1 stanza").
+
 ## [2.3.0] - 2026-12-10
 
 ### Added

@@ -252,6 +252,7 @@ window.CasaStrings = window.CasaStrings || {}; window.CasaStrings.it = {
   'vacuum.opt.washing': 'Lavaggio mop', 'vacuum.opt.drying': 'Asciugatura mop', 'vacuum.opt.drying_mop': 'Asciugatura mop', 'vacuum.opt.emptying': 'Svuotamento',
   'vacuum.opt.charging': 'In carica',
   'energy.last24h': 'Ultime 24 ore',
+  'vacuum.cleanOneRoom': 'Pulisci 1 stanza',
   'module.onNow': 'Cose accese',
 
   'vacuum.cleaning': 'in pulizia', 'vacuum.name': 'Aspirapolvere', 'vacuum.returning': 'in rientro',

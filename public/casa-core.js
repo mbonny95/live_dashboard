@@ -2098,7 +2098,7 @@ function base(DCLogic) {
         return { name: areaName(a), iconRef: this._bindAttr('href', icon), sel: sel.includes(a), toggle: () => this.VAC_TOGGLE_ROOM(a) };
       }),
       vacAllRooms: () => this.setState({ vac: Object.assign({}, v, { rooms: nSel === r.areas.length ? [] : r.areas.slice() }) }),
-      vacCleanLabel: nSel ? this.t('vacuum.cleanRooms', { n: nSel }) : this.t('vacuum.pickRooms'),
+      vacCleanLabel: nSel === 1 ? this.t('vacuum.cleanOneRoom') : nSel ? this.t('vacuum.cleanRooms', { n: nSel }) : this.t('vacuum.pickRooms'),
       vacCleanOpacity: nSel ? '1' : '.45',
       vacClean: () => { if (nSel) { this.VAC_CLEAN_AREAS(r.id, sel); this.setState({ vac: Object.assign({}, v, { rooms: [] }) }); } },
       vacFan: fanList.map((f) => ({ label: this._vacOption(f), sel: this.at(r.id, 'fan_speed') === f, set: () => this.call('vacuum', 'set_fan_speed', { entity_id: r.id, fan_speed: f }) })),
