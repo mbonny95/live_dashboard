@@ -209,7 +209,7 @@ function discoverGardenIrrigation(states, registries) {
 // the vacuum entity itself and HA's clean_area mapping are standard; the rest
 // is found on the same device by device_class / translation_key / entity
 // type, and simply missing when a model doesn't expose it.
-const VACUUM_FEATURES = { PAUSE: 4, STOP: 8, RETURN_HOME: 16, FAN_SPEED: 32, LOCATE: 512, CLEAN_SPOT: 1024, START: 8192 };
+const VACUUM_FEATURES = { PAUSE: 4, STOP: 8, RETURN_HOME: 16, FAN_SPEED: 32, SEND_COMMAND: 256, LOCATE: 512, CLEAN_SPOT: 1024, START: 8192 };
 const CONSUMABLE_RE = /lifespan|life_span|_left$|time_left|remaining|brush|filter|mop|dust_?bag|bag|sensor_dirty|blade|consumable/i;
 const STATION_RE = /station|dock|base/i;
 const LAST_AREA_RE = /stats_area|cleaning_area|last_clean.*area|clean.*area|^area$/i;
@@ -255,6 +255,8 @@ function discoverVacuums(states, registries) {
     const areas = mapping ? Object.keys(mapping).filter((a) => (mapping[a] || []).length) : [];
     out.push({
       id: ent.entity_id,
+      platform: ent.platform || null,
+      segments: mapping || {},
       name: friendlyName(states, ent.entity_id, (dev && (dev.name_by_user || dev.name)) || ent.entity_id),
       deviceId: ent.device_id || null,
       areaId: ent.area_id || deviceAreaId(dev, deviceById) || null,

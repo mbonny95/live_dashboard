@@ -436,3 +436,19 @@ test('vmVacuum: card controls by supported features, sheet tabs, clean_area', ()
   assert.equal(c.vacRoomAction('soggiorno').hasVacClean, true);
   assert.equal(c.vacRoomAction('cucina').hasVacClean, false);
 });
+
+test('Ecovacs rooms go out as clean_V2 freeClean, others as clean_area', () => {
+  const st = { 'vacuum.t50': { state: 'docked', attributes: { supported_features: 29500 } }, 'vacuum.rr': { state: 'docked', attributes: { supported_features: 29500 } } };
+  const c = make({ st });
+  c.s = (id) => st[id].state;
+  c.at = (id, a) => (st[id].attributes || {})[a];
+  c.MODULE_VISIBLE = () => true;
+  c.discovery = Object.assign({}, CasaDiscovery, { discoverVacuums: () => [
+    { id: 'vacuum.t50', platform: 'ecovacs', segments: { soggiorno: ['578615811_9'], corridoio: ['578615811_4'] }, areas: ['soggiorno', 'corridoio'] },
+    { id: 'vacuum.rr', platform: 'roborock', segments: { soggiorno: ['16'] }, areas: ['soggiorno'] }] });
+  c.VAC_CLEAN_AREAS('vacuum.t50', ['corridoio', 'soggiorno']);
+  assert.equal(JSON.stringify(c.calls.pop()), JSON.stringify({ domain: 'vacuum', service: 'send_command', data: { entity_id: 'vacuum.t50', command: 'clean_V2',
+    params: { act: 'start', content: { type: 'freeClean', value: '1,4;1,9' } } } }));
+  c.VAC_CLEAN_AREAS('vacuum.rr', ['soggiorno']);
+  assert.equal(c.calls.pop().service, 'clean_area');
+});

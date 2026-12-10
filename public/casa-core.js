@@ -2034,6 +2034,26 @@ function base(DCLogic) {
   }
   VAC_CLEAN_AREAS(id, areaIds) {
     if (!areaIds.length) return Promise.resolve();
+    // Ecovacs workaround: on T50/T80-class robots HA's clean_area goes out
+    // as clean_V2 "spotArea", which the cloud rejects (20011 "unknown
+    // type", home-assistant/core#165933). The same robots accept
+    // "freeClean" with "1,<room>" blocks (1 = a room; passes are set
+    // apart), built here from HA's own area mapping, whose segment ids are
+    // "<map>_<room>". Remove once DeebotUniverse/client.py#1982 lands.
+    const r = this.VACUUMS().find((x) => x.id === id);
+    if (r && r.platform === 'ecovacs' && this._vacHas(id, 'SEND_COMMAND')) {
+      const rooms = [];
+      for (const a of areaIds) {
+        for (const seg of (r.segments[a] || [])) {
+          const room = String(seg).split('_').pop();
+          if (/^\d+$/.test(room) && !rooms.includes(room)) rooms.push(room);
+        }
+      }
+      if (rooms.length) {
+        return this.call('vacuum', 'send_command', { entity_id: id, command: 'clean_V2',
+          params: { act: 'start', content: { type: 'freeClean', value: rooms.map((x) => '1,' + x).join(';') } } });
+      }
+    }
     return this.call('vacuum', 'clean_area', { entity_id: id, cleaning_area_id: areaIds });
   }
   // Start/pause/stop/base/locate, in the order the card and the sheet show
