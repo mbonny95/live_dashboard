@@ -15,7 +15,7 @@ schermata, con le view opzionali Energia e Irrigazione. Nessuna card
 Lovelace, nessuna dashboard YAML — legge le stanze e le entità direttamente
 dai registri di Home Assistant e si costruisce da sola.
 
-![Vista Casa su un tablet da 10,9", modalità demo](docs/screenshots/casa.png)
+![Vista Casa su un tablet da 10,9", modalità demo](docs/screenshots/casa-it.png)
 
 **Provala senza installare nulla:** clona questo repo e apri
 `public/dash_neumo.html?demo` in un browser — funziona anche da `file://`,
