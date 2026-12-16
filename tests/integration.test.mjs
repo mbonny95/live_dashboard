@@ -74,3 +74,17 @@ test('every WebSocket command the pages send is allow-listed in panel.js', () =>
     assert.ok(panel.includes(`'${type}'`), type + ' missing from WS_ALLOWED');
   }
 });
+
+test('translation keys follow hassfest: [a-z0-9-_], not starting or ending with - or _', () => {
+  const ok = /^[a-z0-9]([a-z0-9_-]*[a-z0-9])?$/;
+  for (const f of ['strings.json', 'translations/en.json', 'translations/it.json']) {
+    const walk = (node, at) => {
+      if (!node || typeof node !== 'object') return;
+      for (const [k, v] of Object.entries(node)) {
+        assert.ok(ok.test(k), `${f}: bad key "${k}" at ${at}`);
+        walk(v, at + '.' + k);
+      }
+    };
+    walk(json(INT + f), f);
+  }
+});

@@ -139,7 +139,7 @@ class LiveDashboardOptionsFlow(OptionsFlow):
         if field.kind == "language":
             value = value or "auto"
         if field.kind == "modules":
-            value = [v for v in value if v in MODULES] if isinstance(value, list) else None
+            value = [MODULE_OPTION[v] for v in value if v in MODULE_OPTION] if isinstance(value, list) else None
         if value in (None, "", []) and field.default is not None:
             value = field.default
         return value
@@ -161,6 +161,8 @@ class LiveDashboardOptionsFlow(OptionsFlow):
                     old = None
                 if new == old:
                     continue
+                if field.kind == "modules" and new:
+                    new = [MODULE_KEY[v] for v in new if v in MODULE_KEY]
                 _set(stored, field.path, new)
                 changed = True
             if changed:
@@ -238,7 +240,15 @@ class Field:
         self.kind, self.default = kind, default
 
 
-MODULES = ["energy", "irrigation", "cameras", "vacuum", "appliances", "vehicle", "onNow", "quickActions"]
+# Config keys (public/discovery.js MODULE_KEYS) -> selector options: Home
+# Assistant only accepts [a-z0-9-_] as translation keys, so the two camelCase
+# keys are snake_case in the form and mapped back when saving.
+MODULE_OPTION = {
+    "energy": "energy", "irrigation": "irrigation", "cameras": "cameras", "vacuum": "vacuum",
+    "appliances": "appliances", "vehicle": "vehicle", "onNow": "on_now", "quickActions": "quick_actions",
+}
+MODULE_KEY = {v: k for k, v in MODULE_OPTION.items()}
+MODULES = list(MODULE_OPTION.values())
 
 DASHBOARD_STEPS: dict[str, list[Field]] = {
     "appearance": [

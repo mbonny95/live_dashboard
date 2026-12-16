@@ -230,8 +230,8 @@
         "vacuum": "Robot aspirapolvere",
         "appliances": "Elettrodomestici",
         "vehicle": "Veicolo",
-        "onNow": "Accese adesso",
-        "quickActions": "Azioni rapide"
+        "on_now": "Accese adesso",
+        "quick_actions": "Azioni rapide"
       }
     }
   }

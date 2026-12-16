@@ -230,8 +230,8 @@
         "vacuum": "Robot vacuum",
         "appliances": "Appliances",
         "vehicle": "Vehicle",
-        "onNow": "On now",
-        "quickActions": "Quick actions"
+        "on_now": "On now",
+        "quick_actions": "Quick actions"
       }
     }
   }
