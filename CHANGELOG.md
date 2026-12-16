@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-16
 
 ### Added
 
@@ -29,6 +29,9 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- The sidebar fields (title, icon, path, admin only) moved under
+  Configure → **Sidebar panel**. After updating, restart Home Assistant once
+  so the new form loads.
 - **A configuration stored in Home Assistant now goes over
   `live_dashboard_config.js` key by key** (one level deep for blocks like
   `energy` or `cameras`) instead of replacing it whole: anything it doesn't
