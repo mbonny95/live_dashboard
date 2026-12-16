@@ -16,6 +16,8 @@
 <script src="./vendor/react-dom-18.3.1.production.min.js"></script>
 <script>window.CASA_REACT_SOURCE = (window.React && window.ReactDOM) ? 'local' : 'cdn';</script>
 <!-- v2 — shared logic (window.CasaCore), before support.js: see casa-core.js. Same ?v= as the page, like bust(). -->
+<!-- v2.4 — dashboard styles other than Classic (themes.css), same ?v=. casa-core.js sets <html data-style>. -->
+<script>(function () { var v = new URLSearchParams(location.search).get('v'); document.write('<link rel="stylesheet" href="./themes.css' + (v ? '?v=' + encodeURIComponent(v) : '') + '">'); })();</script>
 <script>(function () { var v = new URLSearchParams(location.search).get('v'); document.write('<script src="./casa-core.js' + (v ? '?v=' + encodeURIComponent(v) : '') + '"><\/script>'); })();</script>
 <script src="./support.js"></script>
 </head>
@@ -28,7 +30,7 @@
 @font-face{font-family:'Caprasimo';font-style:normal;font-weight:400;font-display:swap;src:url('./vendor/fonts/caprasimo-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:swap;src:url('./vendor/fonts/figtree-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:swap;src:url('./vendor/fonts/figtree-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-:root{--font-heading:"Caprasimo",system-ui,sans-serif;--font-body:"Figtree",system-ui,sans-serif}
+:root{--font-heading:"Caprasimo",system-ui,sans-serif;--font-body:"Figtree",system-ui,sans-serif;--rs:1;--r-pill:999px}
 :root,[data-theme="day"]{--page:#eaeef4;--gr:#e0e5ec;--nu-d:#a3b1c6;--nu-l:#ffffff;--tx:#2b303b;--tx2:#5a6377;
 --acc:#c67139;--accT:#8c491a;--sage:#7a8a5e;--sageT:#4f5c39;--feed:#b3c194;--onAcc:#fff;--tint:rgba(198,113,57,.13);--warn:#b4741c;--alert:#a83e2b;--ok:#4f5c39}
 [data-theme="night"]{--page:#1a1e25;--gr:#23282f;--nu-d:#14171c;--nu-l:#2e343d;--tx:#e7ebf2;--tx2:#98a2b3;
@@ -44,12 +46,12 @@ a{color:var(--accT);text-decoration:none}a:hover{color:var(--acc)}
 [data-tone="warn"]{color:var(--warn)}[data-tone="alert"]{color:var(--alert)}[data-tone="ok"]{color:var(--ok)}[data-tone="acc"]{color:var(--acc)}
 [data-dim="true"]{opacity:.45}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:38px;background:transparent;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:38px;border-radius:999px;background:var(--gr);
+input[type=range]::-webkit-slider-runnable-track{height:38px;border-radius:var(--r-pill);background:var(--gr);
 box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:4px;border-radius:999px;
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:4px;border-radius:var(--r-pill);
 background:var(--gr);box-shadow:2px 2px 5px var(--nu-d),-2px -2px 5px var(--nu-l),inset 0 0 0 5px var(--acc)}
-input[type=range]::-moz-range-track{height:38px;border-radius:999px;background:var(--gr)}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(--acc);border-radius:999px;background:var(--gr)}
+input[type=range]::-moz-range-track{height:38px;border-radius:var(--r-pill);background:var(--gr)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(--acc);border-radius:var(--r-pill);background:var(--gr)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [data-r="cover-band"]{transition:height .5s ease}
 [data-m="two"]{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -121,22 +123,22 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:21px;line-height:1.1">{{ greeting }}</div>
 <div style="display:flex;align-items:center;gap:7px;font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:4px">
-<span data-tone="{{ connTone }}" style="width:8px;height:8px;border-radius:999px;background:currentColor;flex:none"></span>
+<span data-tone="{{ connTone }}" style="width:8px;height:8px;border-radius:var(--r-pill);background:currentColor;flex:none"></span>
 {{ dateStr }} · {{ timeStr }}
 </div>
 </div>
 <sc-if value="{{ hasWeather }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ goMeteo }}" title="{{ S.weatherStation }}" style="display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 12px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);flex:none">
+<button onClick="{{ goMeteo }}" title="{{ S.weatherStation }}" style="display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 12px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);flex:none">
 <svg width="19" height="19" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ wxIconRef }}"></use></svg>
 <span style="font:600 14px/1 var(--font-body)">{{ wxTemp }}</span>
 <span style="width:1px;height:16px;background:var(--nu-d);opacity:.5"></span>
 <span style="font:600 11px/1 var(--font-body);color:var(--tx2)">{{ wxHumidity }}</span>
 </button>
 </sc-if>
-<button onClick="{{ openSettings }}" title="{{ S.settings }}" style="width:46px;height:46px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ openSettings }}" title="{{ S.settings }}" style="width:46px;height:46px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cog"></use></svg>
 </button>
-<button onClick="{{ toggleTheme }}" title="{{ S.dayNight }}" style="width:46px;height:46px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ toggleTheme }}" title="{{ S.dayNight }}" style="width:46px;height:46px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ themeIconRef }}"></use></svg>
 </button>
 </div>
@@ -145,11 +147,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div data-m="col" data-screen-label="Casa">
 
 <sc-if value="{{ showModes }}" hint-placeholder-val="{{ true }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px">
 <div style="font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)">{{ S.houseMode }}</div>
 <div data-m="two" style="margin-top:12px">
 <sc-for list="{{ modes }}" as="m" hint-placeholder-count="4">
-<button onClick="{{ m.set }}" data-sel="{{ m.sel }}" style="height:50px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);display:flex;align-items:center;justify-content:center;gap:8px">
+<button onClick="{{ m.set }}" data-sel="{{ m.sel }}" style="height:50px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);display:flex;align-items:center;justify-content:center;gap:8px">
 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ m.iconRef }}"></use></svg>
 {{ m.label }}
 </button>
@@ -159,12 +161,12 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 
 <sc-if value="{{ hasPeople }}" hint-placeholder-val="{{ true }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px">
 <div style="font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)">{{ S.whoIsHome }}</div>
 <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:12px">
 <sc-for list="{{ people }}" as="p" hint-placeholder-count="2">
-<div data-on="{{ p.home }}" style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:6px 14px 6px 7px">
-<span style="width:34px;height:34px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;font:700 13px/1 var(--font-body);color:var(--accT)">{{ p.initial }}</span>
+<div data-on="{{ p.home }}" style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:6px 14px 6px 7px">
+<span style="width:34px;height:34px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;font:700 13px/1 var(--font-body);color:var(--accT)">{{ p.initial }}</span>
 <span style="font:600 12px/1.2 var(--font-body)">{{ p.name }}<span style="display:block;font:500 10.5px/1.2 var(--font-body);color:var(--tx2);margin-top:2px">{{ p.where }}</span></span>
 </div>
 </sc-for>
@@ -173,23 +175,23 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 
 <sc-if value="{{ showOnNow }}" hint-placeholder-val="{{ true }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <div style="display:flex;align-items:baseline;gap:8px">
 <span style="font-family:var(--font-heading);font-size:25px;line-height:1">{{ onCount }}</span>
 <span style="font:600 12px/1.3 var(--font-body);color:var(--tx2);flex:1">{{ S.onNow }}</span>
 <sc-if value="{{ someLit }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ allLightsOff }}" style="height:40px;padding:0 14px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);font:600 11.5px/1 var(--font-body);color:var(--accT);flex:none">{{ S.lightsOffShort }}</button>
+<button onClick="{{ allLightsOff }}" style="height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);font:600 11.5px/1 var(--font-body);color:var(--accT);flex:none">{{ S.lightsOffShort }}</button>
 </sc-if>
 </div>
 <div style="display:flex;flex-direction:column;gap:9px;margin-top:13px">
 <sc-for list="{{ activeItems }}" as="a" hint-placeholder-count="3">
-<div style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:17px;padding:9px 11px">
+<div style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(17px * var(--rs));padding:9px 11px">
 <svg width="18" height="18" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ a.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ a.sub }}</div>
 </div>
-<button onClick="{{ a.off }}" title="{{ S.turnOff }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ a.off }}" title="{{ S.turnOff }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="16" height="16" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-power"></use></svg>
 </button>
 </div>
@@ -203,11 +205,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <sc-if value="{{ showQuickCovers }}" hint-placeholder-val="{{ true }}">
 <div data-m="two">
-<button onClick="{{ allCoversDown }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:20px;padding:14px;min-height:76px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left">
+<button onClick="{{ allCoversDown }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(20px * var(--rs));padding:14px;min-height:76px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left">
 <svg width="20" height="20" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-close"></use></svg>
 <span style="font:600 12.5px/1.2 var(--font-body)">{{ S.coversDown }}</span>
 </button>
-<button onClick="{{ allCoversUp }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:20px;padding:14px;min-height:76px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left">
+<button onClick="{{ allCoversUp }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(20px * var(--rs));padding:14px;min-height:76px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left">
 <svg width="20" height="20" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-open"></use></svg>
 <span style="font:600 12.5px/1.2 var(--font-body)">{{ S.coversUp }}<span style="display:block;font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ coversOpenNote }}</span></span>
 </button>
@@ -217,14 +219,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-for list="{{ casaSections }}" as="sec" hint-placeholder-count="3">
 <sc-if value="{{ sec.isEnergy }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ hasEnergy }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ goEnergia }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px;text-align:left;width:100%;display:block">
+<button onClick="{{ goEnergia }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px;text-align:left;width:100%;display:block">
 <span style="display:flex;align-items:center;gap:8px">
 <span style="flex:1;font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)">{{ S.now }}</span>
 <svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate(-90deg)"><use href="#i-down"></use></svg>
 </span>
 <span data-m="three" style="margin-top:12px">
 <sc-for list="{{ nowCells }}" as="c" hint-placeholder-count="3">
-<span style="display:block;background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 10px">
+<span style="display:block;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 10px">
 <svg width="16" height="16" fill="none" stroke="{{ c.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>
 <span style="display:block;font-family:var(--font-heading);font-size:15px;line-height:1.1;margin-top:7px">{{ c.val }}</span>
 <span style="display:block;font:500 10px/1.25 var(--font-body);color:var(--tx2);margin-top:3px">{{ c.label }}</span>
@@ -238,7 +240,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ sec.isCameras }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ hasCameras }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ camHomeSingle }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ camMain.open }}" style="position:relative;display:block;width:100%;aspect-ratio:16/8;border-radius:22px;background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;padding:0">
+<button onClick="{{ camMain.open }}" style="position:relative;display:block;width:100%;aspect-ratio:16/8;border-radius:calc(22px * var(--rs));background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;padding:0">
 <sc-if value="{{ camMain.showImg }}" hint-placeholder-val="{{ false }}">
 <img ref="{{ camMain.srcRef }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
 </sc-if>
@@ -253,7 +255,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 10px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ camMain.stamp }}</div>
 </div>
 <sc-if value="{{ camMain.motion }}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);flex:none">
+<div style="display:flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);flex:none">
 <svg width="12" height="12" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-motion"></use></svg>
 <span style="font:600 10px/1 var(--font-body);color:var(--accT)">{{ S.motion }}</span>
 </div>
@@ -264,7 +266,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ camHomeMulti }}" hint-placeholder-val="{{ false }}">
 <div data-m="camgrid">
 <sc-for list="{{ camHomeTiles }}" as="c" hint-placeholder-count="2">
-<button onClick="{{ c.open }}" style="position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:15px;background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;padding:0;outline:{{ c.outline }};outline-offset:-2px">
+<button onClick="{{ c.open }}" style="position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:calc(15px * var(--rs));background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;padding:0;outline:{{ c.outline }};outline-offset:-2px">
 <sc-if value="{{ c.showImg }}" hint-placeholder-val="{{ false }}">
 <img ref="{{ c.srcRef }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
 </sc-if>
@@ -282,7 +284,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="position:absolute;left:8px;bottom:6px;font:600 11px/1.2 var(--font-body)">{{ c.name }}</div>
 </sc-if>
 <sc-if value="{{ c.motion }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:6px;right:6px;display:flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm)">
+<div style="position:absolute;top:6px;right:6px;display:flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm)">
 <svg width="11" height="11" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-motion"></use></svg>
 </div>
 </sc-if>
@@ -295,7 +297,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <sc-if value="{{ sec.isAlarm }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ hasAlarm }}" hint-placeholder-val="{{ true }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <div style="display:flex;align-items:center;gap:12px">
 <svg width="24" height="24" fill="none" stroke="{{ alarmStroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-shield"></use></svg>
 <div style="flex:1;min-width:0">
@@ -305,7 +307,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 <div data-m="three" style="margin-top:13px">
 <sc-for list="{{ alarmBtns }}" as="b" hint-placeholder-count="3">
-<button onClick="{{ b.run }}" data-sel="{{ b.sel }}" style="height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1.2 var(--font-body);color:var(--tx2);padding:0 4px">{{ b.label }}</button>
+<button onClick="{{ b.run }}" data-sel="{{ b.sel }}" style="height:48px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1.2 var(--font-body);color:var(--tx2);padding:0 4px">{{ b.label }}</button>
 </sc-for>
 </div>
 <sc-if value="{{ hasAlarmCodeNote }}" hint-placeholder-val="{{ false }}">
@@ -317,7 +319,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ sec.isVacuum }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ hasVacuum }}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{ vacCards }}" as="v" hint-placeholder-count="1">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px;flex:none">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px;flex:none">
 <button onClick="{{ v.open }}" style="display:flex;align-items:center;gap:11px;width:100%;background:transparent;padding:0;text-align:left;margin-bottom:13px;min-height:44px">
 <svg width="21" height="21" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-bot"></use></svg>
 <span style="flex:1;min-width:0">
@@ -325,13 +327,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <span data-tone="{{ v.tone }}" style="display:block;font:600 11px/1.3 var(--font-body);margin-top:3px">{{ v.status }}</span>
 </span>
 <sc-if value="{{ v.hasBattery }}" hint-placeholder-val="{{ false }}">
-<span style="font:600 11.5px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:7px 11px;flex:none">{{ v.battery }}</span>
+<span style="font:600 11.5px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:7px 11px;flex:none">{{ v.battery }}</span>
 </sc-if>
 <svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-chev"></use></svg>
 </button>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
 <sc-for list="{{ v.controls }}" as="c" hint-placeholder-count="2">
-<button onClick="{{ c.run }}" style="height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{ c.opacity }}">
+<button onClick="{{ c.run }}" style="height:48px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{ c.opacity }}">
 <svg width="15" height="15" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>{{ c.label }}
 </button>
 </sc-for>
@@ -348,7 +350,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ tabStanze }}" hint-placeholder-val="{{ false }}">
 <div onPointerDown="{{ panelLpDown }}" onPointerMove="{{ panelLpMove }}" onPointerUp="{{ panelLpUp }}" onPointerLeave="{{ panelLpUp }}" onPointerCancel="{{ panelLpUp }}" onContextMenu="{{ panelLpMenu }}" data-m="col" data-screen-label="Stanze" style="gap:10px">
 <sc-for list="{{ rooms }}" as="r" hint-placeholder-count="8">
-<div data-on="{{ r.active }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:11px 12px">
+<div data-on="{{ r.active }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:11px 12px">
 <div style="display:flex;align-items:center;gap:9px">
 <button onClick="{{ r.toggleOpen }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:11px;background:transparent;box-shadow:none;padding:0;min-height:52px;text-align:left">
 <svg width="21" height="21" fill="none" stroke="{{ r.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ r.iconRef }}"></use></svg>
@@ -359,15 +361,15 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ r.chevRef }}"></use></svg>
 </button>
 <sc-if value="{{ r.hasCovers }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ r.closeCovers }}" title="{{ S.closeCoversTitle }}" style="width:48px;height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ r.closeCovers }}" title="{{ S.closeCoversTitle }}" style="width:48px;height:48px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-close"></use></svg>
 </button>
-<button onClick="{{ r.openCovers }}" title="{{ S.openCoversTitle }}" style="width:48px;height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ r.openCovers }}" title="{{ S.openCoversTitle }}" style="width:48px;height:48px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-open"></use></svg>
 </button>
 </sc-if>
 <sc-if value="{{ r.hasLight }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ r.toggleLight }}" data-sel="{{ r.lightOn }}" title="{{ S.lightsTitle }}" style="width:48px;height:48px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ r.toggleLight }}" data-sel="{{ r.lightOn }}" title="{{ S.lightsTitle }}" style="width:48px;height:48px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bulb"></use></svg>
 </button>
 </sc-if>
@@ -376,7 +378,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ r.hasQuick }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
 <sc-for list="{{ r.quick }}" as="q" hint-placeholder-count="2">
-<span data-tone="{{ q.tone }}" style="display:flex;align-items:center;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:5px 9px;font:600 10.5px/1 var(--font-body);color:var(--tx2)">
+<span data-tone="{{ q.tone }}" style="display:flex;align-items:center;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:5px 9px;font:600 10.5px/1 var(--font-body);color:var(--tx2)">
 <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ q.iconRef }}"></use></svg>
 {{ q.val }}
 </span>
@@ -388,14 +390,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="display:flex;flex-direction:column;gap:11px;margin-top:12px">
 
 <sc-if value="{{ r.hasVacClean }}" hint-placeholder-val="{{ false }}">
-<button onClick="{{ r.vacCleanRoom }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;border-radius:18px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 13px/1 var(--font-body);margin-bottom:0">
+<button onClick="{{ r.vacCleanRoom }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;border-radius:calc(18px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 13px/1 var(--font-body);margin-bottom:0">
 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bot"></use></svg>{{ r.vacCleanLabel }}
 </button>
 </sc-if>
 <sc-if value="{{ r.hasSensors }}" hint-placeholder-val="{{ false }}">
 <div data-m="two">
 <sc-for list="{{ r.sensors }}" as="s" hint-placeholder-count="2">
-<button onClick="{{ s.histOpen }}" data-entity-id="{{ s.id }}" style="position:relative;display:block;width:100%;text-align:left;cursor:{{ s.histCursor }};background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px;min-height:56px">
+<button onClick="{{ s.histOpen }}" data-entity-id="{{ s.id }}" style="position:relative;display:block;width:100%;text-align:left;cursor:{{ s.histCursor }};background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px;min-height:56px">
 <svg width="13" height="13" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:10px;right:10px;opacity:{{ s.histHint }}"><use href="#i-trend"></use></svg>
 <span style="display:block;font-family:var(--font-heading);font-size:17px;line-height:1.1">{{ s.val }}</span>
 <span style="display:block;font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ s.label }}</span>
@@ -405,14 +407,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 
 <sc-for list="{{ r.lights }}" as="l" hint-placeholder-count="1">
-<div data-entity-id="{{ l.id }}" style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px">
+<div data-entity-id="{{ l.id }}" style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <div style="display:flex;align-items:center;gap:11px">
 <svg width="19" height="19" fill="none" stroke="{{ l.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-bulb"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body)">{{ l.name }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ l.sub }}</div>
 </div>
-<button onClick="{{ l.toggle }}" data-sel="{{ l.on }}" style="height:44px;padding:0 16px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ l.action }}</button>
+<button onClick="{{ l.toggle }}" data-sel="{{ l.on }}" style="height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ l.action }}</button>
 </div>
 <sc-if value="{{ l.on }}" hint-placeholder-val="{{ false }}">
 <input type="range" min="1" max="100" value="{{ l.bri }}" onChange="{{ l.setBri }}" style="margin-top:11px">
@@ -421,7 +423,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-for>
 
 <sc-for list="{{ r.covers }}" as="c" hint-placeholder-count="1">
-<div style="position:relative;overflow:hidden;background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px">
+<div style="position:relative;overflow:hidden;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <sc-if value="{{ c.hasBand }}" hint-placeholder-val="{{ false }}">
 <div data-r="cover-band" style="position:absolute;top:0;left:0;right:0;height:{{ c.bandPct }};background:repeating-linear-gradient(180deg,rgba(198,113,57,.22) 0 6px,rgba(198,113,57,.13) 6px 12px);border-bottom:{{ c.bandBorder }}"></div>
 </sc-if>
@@ -431,13 +433,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ c.sub }}</div>
 </div>
 <div style="display:flex;gap:7px;flex:none">
-<button onClick="{{ c.down }}" title="{{ S.down }}" style="width:46px;height:46px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
+<button onClick="{{ c.down }}" title="{{ S.down }}" style="width:46px;height:46px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-close"></use></svg>
 </button>
-<button onClick="{{ c.stop }}" title="{{ S.stop }}" style="width:46px;height:46px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
+<button onClick="{{ c.stop }}" title="{{ S.stop }}" style="width:46px;height:46px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-stop"></use></svg>
 </button>
-<button onClick="{{ c.up }}" title="{{ S.up }}" style="width:46px;height:46px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
+<button onClick="{{ c.up }}" title="{{ S.up }}" style="width:46px;height:46px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2)">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shutter-open"></use></svg>
 </button>
 </div>
@@ -449,14 +451,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-for>
 
 <sc-for list="{{ r.appliances }}" as="a" hint-placeholder-count="1">
-<div data-entity-id="{{ a.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px">
+<div data-entity-id="{{ a.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <svg width="19" height="19" fill="none" stroke="{{ a.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ a.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body)">{{ a.name }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ a.sub }}</div>
 </div>
 <sc-if value="{{ a.hasPowerOff }}" hint-placeholder-val="{{ false }}">
-<button onClick="{{ a.powerOff }}" title="{{ S.turnOff }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ a.powerOff }}" title="{{ S.turnOff }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-power"></use></svg>
 </button>
 </sc-if>
@@ -464,24 +466,24 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-for>
 
 <sc-for list="{{ r.switches }}" as="w" hint-placeholder-count="1">
-<div data-entity-id="{{ w.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px">
+<div data-entity-id="{{ w.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <svg width="19" height="19" fill="none" stroke="{{ w.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ w.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body)">{{ w.name }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ w.sub }}</div>
 </div>
-<button onClick="{{ w.toggle }}" data-sel="{{ w.on }}" style="height:44px;padding:0 16px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ w.action }}</button>
+<button onClick="{{ w.toggle }}" data-sel="{{ w.on }}" style="height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ w.action }}</button>
 </div>
 </sc-for>
 
 <sc-for list="{{ r.media }}" as="m" hint-placeholder-count="1">
-<div data-dim="{{ m.quiet }}" data-entity-id="{{ m.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px">
+<div data-dim="{{ m.quiet }}" data-entity-id="{{ m.id }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-tv"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.sub }}</div>
 </div>
-<button onClick="{{ m.toggle }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ m.toggle }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-power"></use></svg>
 </button>
 </div>
@@ -501,11 +503,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </sc-for>
 <sc-if value="{{ hasNoAreas }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
 <svg width="22" height="22" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-hall"></use></svg>
 <div style="font:600 14px/1.3 var(--font-body)">{{ S.noAreasTitle }}</div>
 <div style="font:500 12px/1.5 var(--font-body);color:var(--tx2)">{{ S.noAreasBody }}</div>
-<button onClick="{{ goToAreas }}" style="margin-top:4px;height:40px;padding:0 16px;border-radius:13px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT)">{{ S.noAreasCta }}</button>
+<button onClick="{{ goToAreas }}" style="margin-top:4px;height:40px;padding:0 16px;border-radius:calc(13px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT)">{{ S.noAreasCta }}</button>
 </div>
 </sc-if>
 </div>
@@ -513,7 +515,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <sc-if value="{{ tabCam }}" hint-placeholder-val="{{ false }}">
 <div data-m="col" data-screen-label="Sorveglianza">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px;display:flex;align-items:center;gap:12px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px;display:flex;align-items:center;gap:12px">
 <svg width="22" height="22" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-cam"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:18px;line-height:1.15">{{ camHeadline }}</div>
@@ -521,8 +523,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </div>
 <sc-for list="{{ camList }}" as="c" hint-placeholder-count="4">
-<button onClick="{{ c.open }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%">
-<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;flex:none">
+<button onClick="{{ c.open }}" style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:12px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%">
+<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:calc(16px * var(--rs));background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden;flex:none">
 <sc-if value="{{ c.showImg }}" hint-placeholder-val="{{ false }}">
 <img ref="{{ c.srcRef }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
 </sc-if>
@@ -538,7 +540,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ c.area }}</div>
 </div>
 <sc-if value="{{ c.motion }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);flex:none">
+<div style="display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);flex:none">
 <svg width="13" height="13" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-motion"></use></svg>
 <span style="font:600 10.5px/1 var(--font-body);color:var(--accT)">{{ S.motion }}</span>
 </div>
@@ -552,7 +554,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ tabIrr }}" hint-placeholder-val="{{ false }}">
 <div data-m="col" data-screen-label="Irrigazione">
 
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <div style="display:flex;align-items:flex-start;gap:12px">
 <svg width="22" height="22" fill="none" stroke="var(--sage)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><use href="#i-grass"></use></svg>
 <div style="flex:1;min-width:0">
@@ -561,7 +563,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </div>
 <sc-if value="{{ hasResetButton }}" hint-placeholder-val="{{ false }}">
-<button onClick="{{ resetWeek }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:13px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2)">
+<button onClick="{{ resetWeek }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:13px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2)">
 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"></use></svg>
 {{ S.resetWeek }}
 </button>
@@ -569,7 +571,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 
 <sc-for list="{{ zones }}" as="z" hint-placeholder-count="2">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <div style="display:flex;align-items:flex-start;gap:12px">
 <svg width="21" height="21" fill="none" stroke="var(--sage)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><use href="#i-sprout"></use></svg>
 <div style="flex:1;min-width:0">
@@ -584,11 +586,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 
 <div data-m="two" style="margin-top:13px">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px">
 <div style="font-family:var(--font-heading);font-size:17px;line-height:1.1">{{ z.deficit }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ S.deficitAccumulated }}</div>
 </div>
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px">
 <div style="font-family:var(--font-heading);font-size:17px;line-height:1.1">{{ z.mmWeek }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ z.weekLabel }}</div>
 </div>
@@ -602,7 +604,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ z.showButtons }}" hint-placeholder-val="{{ true }}">
 <div data-m="three" style="margin-top:13px">
 <sc-for list="{{ z.buttons }}" as="b" hint-placeholder-count="3">
-<button data-sel="{{ b.pending }}" onClick="{{ b.run }}" style="height:50px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT);display:flex;align-items:center;justify-content:center;gap:6px">
+<button data-sel="{{ b.pending }}" onClick="{{ b.run }}" style="height:50px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT);display:flex;align-items:center;justify-content:center;gap:6px">
 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-timer"></use></svg>
 {{ b.label }}
 </button>
@@ -610,19 +612,19 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </sc-if>
 <sc-if value="{{ z.isRunning }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;align-items:center;gap:10px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:15px;padding:0 14px;height:50px;margin-top:13px">
+<div style="display:flex;align-items:center;gap:10px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(15px * var(--rs));padding:0 14px;height:50px;margin-top:13px">
 <svg width="15" height="15" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-timer"></use></svg>
 <span style="flex:1;font:600 12.5px/1 var(--font-body);color:var(--accT)">{{ z.runningLabel }}</span>
-<button onClick="{{ z.stop }}" style="height:44px;padding:0 14px;border-radius:12px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ S.stop }}</button>
+<button onClick="{{ z.stop }}" style="height:44px;padding:0 14px;border-radius:calc(12px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);flex:none">{{ S.stop }}</button>
 </div>
 </sc-if>
 
-<button onClick="{{ z.toggleChart }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:10px;border-radius:14px;background:transparent;font:600 11.5px/1 var(--font-body);color:var(--tx2)">
+<button onClick="{{ z.toggleChart }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:10px;border-radius:calc(14px * var(--rs));background:transparent;font:600 11.5px/1 var(--font-body);color:var(--tx2)">
 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"></use></svg>
 {{ z.chartLabel }}
 </button>
 <sc-if value="{{ z.showChart }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:18px;padding:12px 13px 6px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(18px * var(--rs));padding:12px 13px 6px">
 <div style="display:flex;justify-content:space-between;font:500 10px/1 var(--font-body);color:var(--tx2);margin-bottom:6px">
 <span>{{ S.soilMoisture48h }}</span><span>{{ z.soil }}</span>
 </div>
@@ -639,17 +641,17 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ tabEnergia }}" hint-placeholder-val="{{ false }}">
 <div data-m="col" data-screen-label="Energia">
 
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <sc-if value="{{ energyEmptyState }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:8px">
 <div style="font:600 13px/1.4 var(--font-body);word-break:break-all">{{ energyMissingLabel }}</div>
 <div style="font:500 11.5px/1.4 var(--font-body);color:var(--tx2)">{{ S.energyEmptyBody }}</div>
-<button onClick="{{ openEnergySettings }}" style="align-self:flex-start;margin-top:2px;height:44px;padding:0 16px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT)">{{ S.energyEmptyCta }}</button>
+<button onClick="{{ openEnergySettings }}" style="align-self:flex-start;margin-top:2px;height:44px;padding:0 16px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1 var(--font-body);color:var(--accT)">{{ S.energyEmptyCta }}</button>
 </div>
 </sc-if>
 <sc-if value="{{ hasNewRing }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)">{{ S.solar }}</div>
-<div style="position:relative;width:150px;height:150px;margin:14px auto;border-radius:999px;box-shadow:var(--nu-ins);display:grid;place-items:center">
+<div style="position:relative;width:150px;height:150px;margin:14px auto;border-radius:var(--r-pill);box-shadow:var(--nu-ins);display:grid;place-items:center">
 <svg viewBox="0 0 200 200" style="position:absolute;inset:7px;width:136px;height:136px">
 <g transform="rotate(-90 100 100)">
 <circle cx="100" cy="100" r="86" fill="none" stroke="var(--nu-d)" stroke-width="16" opacity="0.45"></circle>
@@ -669,13 +671,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 <sc-for list="{{ ringLegend }}" as="l" hint-placeholder-count="3">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
-<span style="width:10px;height:10px;border-radius:999px;background:{{ l.color }};flex:none"></span>
+<span style="width:10px;height:10px;border-radius:var(--r-pill);background:{{ l.color }};flex:none"></span>
 <span style="flex:1;font:500 12.5px/1 var(--font-body);color:var(--tx2)">{{ l.label }}</span>
 <span style="font:600 13px/1 var(--font-body)">{{ l.val }}</span>
 </div>
 </sc-for>
 <sc-if value="{{ hasHourlyStrip }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:20px;padding:16px 16px 12px;margin-top:9px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(20px * var(--rs));padding:16px 16px 12px;margin-top:9px">
 <div style="display:flex;align-items:stretch;gap:3px;height:96px">
 <sc-for list="{{ hourlyBars }}" as="b" hint-placeholder-count="24">
 <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px">
@@ -709,7 +711,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <span style="font:600 13px/1 var(--font-body);color:var(--tx2);padding-bottom:5px">kWh</span>
 </div>
 <div style="font:500 11px/1.4 var(--font-body);color:var(--tx2);margin-top:7px">{{ energySummaryLine }}</div>
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px;margin-top:13px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px;margin-top:13px">
 <div style="font-family:var(--font-heading);font-size:16px;line-height:1.1">{{ gridToday }}</div>
 <div title="{{ S.fromGridHint }}" style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--nu-d);text-underline-offset:3px;display:inline-block">{{ S.fromGrid }}</div>
 </div>
@@ -717,11 +719,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 
 <sc-if value="{{ hasPowerCells }}" hint-placeholder-val="{{ true }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px">
 <div style="font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin-bottom:12px">{{ S.now }}</div>
 <div style="display:flex;flex-direction:column;gap:9px">
 <sc-for list="{{ nowCells }}" as="c" hint-placeholder-count="3">
-<div style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px">
+<div style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px">
 <svg width="18" height="18" fill="none" stroke="{{ c.stroke }}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ c.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0;font:600 12.5px/1.2 var(--font-body)">{{ c.label }}</div>
 <div style="font-family:var(--font-heading);font-size:16px;line-height:1">{{ c.val }}</div>
@@ -732,17 +734,17 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 
 <sc-if value="{{ energyTabFallback }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;gap:8px">
 <sc-for list="{{ ringLegend }}" as="l" hint-placeholder-count="3">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:14px;padding:11px 8px;display:flex;flex-direction:column;gap:5px;align-items:center;flex:1;min-width:0">
-<span style="width:7px;height:7px;border-radius:999px;background:{{ l.color }};flex:none"></span>
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(14px * var(--rs));padding:11px 8px;display:flex;flex-direction:column;gap:5px;align-items:center;flex:1;min-width:0">
+<span style="width:7px;height:7px;border-radius:var(--r-pill);background:{{ l.color }};flex:none"></span>
 <span style="font-family:var(--font-heading);font-size:18px;line-height:1;white-space:nowrap">{{ l.num }}<span style="font:500 12px/1 var(--font-body);color:var(--tx2)"> kWh</span></span>
 <span style="font:500 12px/1.2 var(--font-body);color:var(--tx2);text-align:center">{{ l.short }}</span>
 </div>
 </sc-for>
 </div>
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:14px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(14px * var(--rs));padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
 <span style="font:600 12px/1.3 var(--font-body);color:var(--accT)">{{ energyTabSelfPctLine }}</span>
 <span style="font:500 12px/1.3 var(--font-body);color:var(--tx2)">{{ S.production }} <strong style="color:var(--tx)">{{ prodTodayFull }}</strong></span>
 </div>
@@ -750,17 +752,17 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 
 <sc-if value="{{ energyTabChart }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ toggleEnergyChart }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2)">
+<button onClick="{{ toggleEnergyChart }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2)">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"></use></svg>
 {{ energyChartLabel }}
 </button>
 </sc-if>
 
 <sc-if value="{{ showEnergyChart }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px">
-<div style="display:flex;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:5px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px">
+<div style="display:flex;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:5px">
 <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
-<button onClick="{{ r.set }}" data-sel="{{ r.sel }}" style="flex:1;height:40px;border-radius:999px;background:transparent;color:var(--tx2);font:600 12px/1 var(--font-body)">{{ r.label }}</button>
+<button onClick="{{ r.set }}" data-sel="{{ r.sel }}" style="flex:1;height:40px;border-radius:var(--r-pill);background:transparent;color:var(--tx2);font:600 12px/1 var(--font-body)">{{ r.label }}</button>
 </sc-for>
 </div>
 <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ true }}">
@@ -768,10 +770,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
 <div title="{{ b.title }}" style="flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%">
 <div style="flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px">
-<span style="width:5px;height:{{ b.hp }};border-radius:999px;background:var(--sage)"></span>
-<span style="width:5px;height:{{ b.hg }};border-radius:999px;background:var(--acc)"></span>
+<span style="width:5px;height:{{ b.hp }};border-radius:var(--r-pill);background:var(--sage)"></span>
+<span style="width:5px;height:{{ b.hg }};border-radius:var(--r-pill);background:var(--acc)"></span>
 <sc-if value="{{ hasExportBars }}" hint-placeholder-val="{{ false }}">
-<span style="width:5px;height:{{ b.he }};border-radius:999px;background:var(--feed)"></span>
+<span style="width:5px;height:{{ b.he }};border-radius:var(--r-pill);background:var(--feed)"></span>
 </sc-if>
 </div>
 <span style="font:500 9px/1 var(--font-body);color:var(--tx2);white-space:nowrap;flex:none">{{ b.label }}</span>
@@ -779,10 +781,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-for>
 </div>
 <div style="display:flex;gap:14px;font:500 10.5px/1 var(--font-body);color:var(--tx2);margin-top:11px">
-<span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:999px;background:var(--sage)"></span>{{ S.produced }}</span>
-<span title="{{ S.fromGridHint }}" style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:999px;background:var(--acc)"></span><span style="text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--nu-d);text-underline-offset:3px">{{ S.fromGrid }}</span></span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:var(--r-pill);background:var(--sage)"></span>{{ S.produced }}</span>
+<span title="{{ S.fromGridHint }}" style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:var(--r-pill);background:var(--acc)"></span><span style="text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--nu-d);text-underline-offset:3px">{{ S.fromGrid }}</span></span>
 <sc-if value="{{ hasExportBars }}" hint-placeholder-val="{{ false }}">
-<span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:999px;background:var(--feed)"></span>{{ feedInLabel }}</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:var(--r-pill);background:var(--feed)"></span>{{ feedInLabel }}</span>
 </sc-if>
 </div>
 </sc-if>
@@ -793,7 +795,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 <div data-m="two" style="margin-top:14px">
 <sc-for list="{{ periodCells }}" as="c" hint-placeholder-count="4">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:16px;padding:11px 13px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(16px * var(--rs));padding:11px 13px">
 <div style="font-family:var(--font-heading);font-size:16px;line-height:1.1">{{ c.val }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ c.label }}</div>
 </div>
@@ -807,7 +809,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ tabAuto }}" hint-placeholder-val="{{ false }}">
 <div data-m="col" data-screen-label="Auto">
 
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px">
 <div style="display:flex;align-items:flex-start;gap:12px">
 <svg width="24" height="24" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><use href="#i-car"></use></svg>
 <div style="flex:1;min-width:0">
@@ -817,8 +819,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
 <svg width="17" height="17" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-fuel"></use></svg>
-<div style="flex:1;height:14px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-ins);overflow:hidden">
-<div data-tone="{{ fuelTone }}" style="height:100%;width:{{ fuelWidth }};border-radius:999px;background:currentColor"></div>
+<div style="flex:1;height:14px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-ins);overflow:hidden">
+<div data-tone="{{ fuelTone }}" style="height:100%;width:{{ fuelWidth }};border-radius:var(--r-pill);background:currentColor"></div>
 </div>
 <span style="font:600 12.5px/1 var(--font-body);flex:none">{{ fuelPct }}</span>
 </div>
@@ -826,18 +828,18 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <div data-m="two">
 <sc-for list="{{ carCells }}" as="c" hint-placeholder-count="6">
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:18px;padding:13px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(18px * var(--rs));padding:13px">
 <div style="font-family:var(--font-heading);font-size:17px;line-height:1.1">{{ c.val }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:4px">{{ c.label }}</div>
 </div>
 </sc-for>
 </div>
 
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:16px">
 <div style="font:600 10.5px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin-bottom:12px">{{ S.controls }}</div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ warnings }}" as="w" hint-placeholder-count="6">
-<div data-dim="{{ w.quiet }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:15px;padding:10px 13px">
+<div data-dim="{{ w.quiet }}" style="display:flex;align-items:center;gap:11px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(15px * var(--rs));padding:10px 13px">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" data-tone="{{ w.tone }}" style="flex:none"><use ref="{{ w.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0;font:600 12.5px/1.2 var(--font-body)">{{ w.label }}</div>
 <div data-tone="{{ w.tone }}" style="font:500 11px/1 var(--font-body)">{{ w.val }}</div>
@@ -851,7 +853,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ tabMeteo }}" hint-placeholder-val="{{ false }}">
 <div data-m="col" data-screen-label="Meteo">
 
-<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px">
+<div style="background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(24px * var(--rs));padding:16px;display:flex;align-items:center;gap:14px">
 <svg width="30" height="30" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ wxIconRef }}"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:30px;line-height:1">{{ wxTemp }}</div>
@@ -861,7 +863,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <div data-m="two">
 <sc-for list="{{ station }}" as="s" hint-placeholder-count="10">
-<button onClick="{{ s.histOpen }}" style="position:relative;display:block;width:100%;text-align:left;cursor:{{ s.histCursor }};background:var(--gr);box-shadow:var(--nu-out);border-radius:18px;padding:13px">
+<button onClick="{{ s.histOpen }}" style="position:relative;display:block;width:100%;text-align:left;cursor:{{ s.histCursor }};background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(18px * var(--rs));padding:13px">
 <svg width="17" height="17" fill="none" stroke="var(--sage)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ s.iconRef }}"></use></svg>
 <svg width="13" height="13" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;top:11px;right:11px;opacity:{{ s.histHint }}"><use href="#i-trend"></use></svg>
 <span style="display:block;font-family:var(--font-heading);font-size:17px;line-height:1.1;margin-top:8px">{{ s.val }}</span>
@@ -871,7 +873,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 
 <sc-if value="{{ hasIrrigation }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ goIrr }}" style="display:flex;align-items:center;gap:12px;width:100%;background:var(--gr);box-shadow:var(--nu-out);border-radius:22px;padding:15px 16px;text-align:left">
+<button onClick="{{ goIrr }}" style="display:flex;align-items:center;gap:12px;width:100%;background:var(--gr);box-shadow:var(--nu-out);border-radius:calc(22px * var(--rs));padding:15px 16px;text-align:left">
 <svg width="20" height="20" fill="none" stroke="var(--sage)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-sprout"></use></svg>
 <span style="flex:1;min-width:0">
 <span style="display:block;font:600 13px/1.2 var(--font-body)">{{ S.goToIrrigation }}</span>
@@ -885,18 +887,18 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ camOpen }}" hint-placeholder-val="{{ false }}">
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;inset:0;z-index:44;background:var(--page);display:flex;flex-direction:column;color:var(--tx);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))">
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex:none">
-<div style="width:40px;height:40px;border-radius:15px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<div style="width:40px;height:40px;border-radius:calc(15px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="18" height="18" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cam"></use></svg>
 </div>
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:18px;line-height:1.15">{{ camName }}</div>
 <div style="font:500 11px/1.3 var(--font-body);color:var(--tx2);margin-top:2px">{{ camArea }}</div>
 </div>
-<button onClick="{{ closeCam }}" style="width:40px;height:40px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ closeCam }}" style="width:40px;height:40px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="16" height="16" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
-<div style="position:relative;flex:1;min-height:0;border-radius:20px;background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden">
+<div style="position:relative;flex:1;min-height:0;border-radius:calc(20px * var(--rs));background:var(--nu-d);box-shadow:var(--nu-ins);overflow:hidden">
 <sc-if value="{{ camLayerVideo }}" hint-placeholder-val="{{ false }}">
 <video ref="{{ camVideoRef }}" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video>
 </sc-if>
@@ -909,8 +911,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 </sc-if>
 <sc-if value="{{ camShowBadge }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;height:27px;padding:0 11px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm)">
-<span style="width:7px;height:7px;border-radius:999px;background:var(--acc);flex:none"></span>
+<div style="position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;height:27px;padding:0 11px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm)">
+<span style="width:7px;height:7px;border-radius:var(--r-pill);background:var(--acc);flex:none"></span>
 <span style="font:600 10.5px/1 var(--font-body);color:var(--accT)">{{ camBadgeLabel }}</span>
 </div>
 </sc-if>
@@ -925,24 +927,24 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ settingsScreen1 }}" hint-placeholder-val="{{ false }}">
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;inset:0;z-index:44;background:var(--page);color:var(--tx);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))">
 <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px">
-<div style="width:48px;height:48px;border-radius:18px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<div style="width:48px;height:48px;border-radius:calc(18px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="21" height="21" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cog"></use></svg>
 </div>
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:22px;line-height:1.1">{{ S.settings }}</div>
 <div style="font:500 11.5px/1.4 var(--font-body);color:var(--tx2);margin-top:3px">{{ prefsStorageNote }}</div>
 </div>
-<button onClick="{{ closeSettings }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ closeSettings }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="18" height="18" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
 
-<div style="display:flex;flex-wrap:wrap;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:24px;padding:5px;margin:14px 0 18px">
+<div style="display:flex;flex-wrap:wrap;gap:5px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(24px * var(--rs));padding:5px;margin:14px 0 18px">
 <sc-for list="{{ settingsTabs }}" as="st" hint-placeholder-count="4">
-<button onClick="{{ st.go }}" data-sel="{{ st.sel }}" style="flex:none;display:flex;align-items:center;gap:6px;border-radius:999px;padding:0 16px;height:44px;background:transparent;color:var(--tx2);font:600 12.5px/1 var(--font-body);white-space:nowrap">
+<button onClick="{{ st.go }}" data-sel="{{ st.sel }}" style="flex:none;display:flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:0 16px;height:44px;background:transparent;color:var(--tx2);font:600 12.5px/1 var(--font-body);white-space:nowrap">
 {{ st.label }}
 <sc-if value="{{ st.hasIssue }}" hint-placeholder-val="{{ false }}">
-<span data-tone="warn" style="width:7px;height:7px;border-radius:999px;background:currentColor;flex:none"></span>
+<span data-tone="warn" style="width:7px;height:7px;border-radius:var(--r-pill);background:currentColor;flex:none"></span>
 </sc-if>
 </button>
 </sc-for>
@@ -953,7 +955,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.rooms }}</div>
 <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:20px">
 <sc-for list="{{ settingsRooms }}" as="r" hint-placeholder-count="3">
-<div style="display:flex;align-items:center;gap:7px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:7px 9px">
+<div style="display:flex;align-items:center;gap:7px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:7px 9px">
 <svg width="18" height="18" fill="none" stroke="{{ r.stroke }}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ r.iconRef }}"></use></svg>
 <div onClick="{{ r.open }}" style="flex:1;min-width:0;text-align:left">
 <div style="font:600 13px/1.2 var(--font-body);color:{{ r.stroke }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
@@ -964,16 +966,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.countLabel }}</div>
 </sc-if>
 </div>
-<button onClick="{{ r.up }}" title="{{ S.up }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ r.upOpacity }}">
+<button onClick="{{ r.up }}" title="{{ S.up }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ r.upOpacity }}">
 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-up"></use></svg>
 </button>
-<button onClick="{{ r.down }}" title="{{ S.down }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ r.downOpacity }}">
+<button onClick="{{ r.down }}" title="{{ S.down }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ r.downOpacity }}">
 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-down"></use></svg>
 </button>
-<button onClick="{{ r.toggle }}" style="width:44px;height:26px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
-<span style="position:absolute;top:2px;left:{{ r.thumbLeft }};width:22px;height:22px;border-radius:999px;background:var(--acc);box-shadow:var(--nu-sm)"></span>
+<button onClick="{{ r.toggle }}" style="width:44px;height:26px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
+<span style="position:absolute;top:2px;left:{{ r.thumbLeft }};width:22px;height:22px;border-radius:var(--r-pill);background:var(--acc);box-shadow:var(--nu-sm)"></span>
 </button>
-<button onClick="{{ r.open }}" title="{{ S.details }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
+<button onClick="{{ r.open }}" title="{{ S.details }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none">
 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chev"></use></svg>
 </button>
 </div>
@@ -984,13 +986,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.settingsSectionOrder }}</div>
 <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px">
 <sc-for list="{{ settingsSectionOrder }}" as="sec" hint-placeholder-count="3">
-<div style="display:flex;align-items:center;gap:7px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:7px 9px;opacity:{{ sec.dimOpacity }}">
+<div style="display:flex;align-items:center;gap:7px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:7px 9px;opacity:{{ sec.dimOpacity }}">
 <svg width="18" height="18" fill="none" stroke="var(--tx2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ sec.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0;font:600 13px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sec.label }}</div>
-<button onClick="{{ sec.up }}" title="{{ S.up }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ sec.upOpacity }}">
+<button onClick="{{ sec.up }}" title="{{ S.up }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ sec.upOpacity }}">
 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-up"></use></svg>
 </button>
-<button onClick="{{ sec.down }}" title="{{ S.down }}" style="width:44px;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ sec.downOpacity }}">
+<button onClick="{{ sec.down }}" title="{{ S.down }}" style="width:44px;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;color:var(--tx2);flex:none;opacity:{{ sec.downOpacity }}">
 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-down"></use></svg>
 </button>
 </div>
@@ -1001,14 +1003,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.settingsSections }}</div>
 <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">
 <sc-for list="{{ settingsModules }}" as="m" hint-placeholder-count="5">
-<button onClick="{{ m.toggle }}" data-sel="{{ m.active }}" style="border-radius:999px;padding:0 14px;height:36px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12px/1 var(--font-body)">{{ m.label }}</button>
+<button onClick="{{ m.toggle }}" data-sel="{{ m.active }}" style="border-radius:var(--r-pill);padding:0 14px;height:36px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12px/1 var(--font-body)">{{ m.label }}</button>
 </sc-for>
 </div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:20px">{{ S.settingsSectionsNote }}</div>
 
 <div style="display:flex;gap:9px;margin-top:6px">
-<button onClick="{{ settingsExportRun }}" style="flex:1;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsExport }}</button>
-<button onClick="{{ settingsResetRun }}" style="flex:1;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsReset }}</button>
+<button onClick="{{ settingsExportRun }}" style="flex:1;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsExport }}</button>
+<button onClick="{{ settingsResetRun }}" style="flex:1;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsReset }}</button>
 </div>
 </sc-if>
 
@@ -1016,7 +1018,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ hasSettingsCameras }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:20px">
 <sc-for list="{{ settingsCameras }}" as="c" hint-placeholder-count="1">
-<div style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:7px 9px">
+<div style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:7px 9px">
 <svg width="18" height="18" fill="none" stroke="var(--tx2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-cam"></use></svg>
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div>
@@ -1025,12 +1027,12 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <button onClick="{{ c.clearDiff }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0;background:transparent;font:600 10.5px/1.3 var(--font-body);color:var(--accT)">{{ S.settingsDiffFromConfig }}</button>
 </sc-if>
 <sc-if value="{{ c.visible }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ c.toggleTapGate }}" data-sel="{{ c.tapGated }}" style="background:var(--nu-ins);box-shadow:var(--nu-ins);border-radius:999px;padding:2px 9px;min-height:22px;font:600 10px/1.4 var(--font-body);color:var(--tx2)">{{ S.settingsHideUntilTap }}</button>
+<button onClick="{{ c.toggleTapGate }}" data-sel="{{ c.tapGated }}" style="background:var(--nu-ins);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:2px 9px;min-height:22px;font:600 10px/1.4 var(--font-body);color:var(--tx2)">{{ S.settingsHideUntilTap }}</button>
 </sc-if>
 </div>
 </div>
-<button onClick="{{ c.toggle }}" style="width:44px;height:26px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
-<span style="position:absolute;top:2px;left:{{ c.thumbLeft }};width:22px;height:22px;border-radius:999px;background:var(--acc);box-shadow:var(--nu-sm)"></span>
+<button onClick="{{ c.toggle }}" style="width:44px;height:26px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
+<span style="position:absolute;top:2px;left:{{ c.thumbLeft }};width:22px;height:22px;border-radius:var(--r-pill);background:var(--acc);box-shadow:var(--nu-sm)"></span>
 </button>
 </div>
 </sc-for>
@@ -1042,7 +1044,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.settingsPowerUnitLabel }}</div>
 <div style="display:flex;gap:7px;margin-bottom:6px">
 <sc-for list="{{ powerUnitOptions }}" as="pu" hint-placeholder-count="3">
-<button onClick="{{ pu.set }}" data-sel="{{ pu.sel }}" style="flex:1;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ pu.label }}</button>
+<button onClick="{{ pu.set }}" data-sel="{{ pu.sel }}" style="flex:1;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ pu.label }}</button>
 </sc-for>
 </div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:20px">{{ S.settingsPowerUnitDailyNote }}</div>
@@ -1050,7 +1052,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.settingsPlugThresholdLabel }}</div>
 <div style="display:flex;gap:7px;margin-bottom:6px">
 <sc-for list="{{ plugThresholdOptions }}" as="pt" hint-placeholder-count="4">
-<button onClick="{{ pt.set }}" data-sel="{{ pt.sel }}" style="flex:1;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ pt.label }}</button>
+<button onClick="{{ pt.set }}" data-sel="{{ pt.sel }}" style="flex:1;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ pt.label }}</button>
 </sc-for>
 </div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:20px">{{ S.settingsPlugThresholdNote }}</div>
@@ -1059,15 +1061,15 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:0 2px 9px">{{ S.settingsBatterySignHeading }}</div>
 <div style="display:flex;gap:7px;margin-bottom:6px">
 <sc-for list="{{ batterySignOptions }}" as="bs" hint-placeholder-count="2">
-<button onClick="{{ bs.set }}" data-sel="{{ bs.sel }}" style="flex:1;height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ bs.label }}</button>
+<button onClick="{{ bs.set }}" data-sel="{{ bs.sel }}" style="flex:1;height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ bs.label }}</button>
 </sc-for>
 </div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:8px">{{ batterySignLiveLabel }}</div>
 <sc-if value="{{ batterySignSuspect }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-direction:column;gap:6px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:11px 13px;margin-bottom:8px" data-tone="warn">
+<div style="display:flex;flex-direction:column;gap:6px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:11px 13px;margin-bottom:8px" data-tone="warn">
 <div style="font:600 11.5px/1.3 var(--font-body)">{{ S.settingsBatterySignSuspectTitle }}</div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2)">{{ S.settingsBatterySignSuspectBody }}</div>
-<button onClick="{{ batterySignInvert }}" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:12px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--accT)">{{ S.settingsBatterySignInvert }}</button>
+<button onClick="{{ batterySignInvert }}" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:calc(12px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--accT)">{{ S.settingsBatterySignInvert }}</button>
 </div>
 </sc-if>
 <div style="margin-bottom:20px"></div>
@@ -1076,7 +1078,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagEnergyInstantHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-for list="{{ diagEnergyInstantRows }}" as="row" hint-placeholder-count="3">
-<div style="display:flex;flex-direction:column;gap:3px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;flex-direction:column;gap:3px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <div style="font:600 11px/1.3 var(--font-body);color:var(--tx)">{{ row.roleLabel }}</div>
 <div style="font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx2);white-space:normal;overflow-wrap:break-word">{{ row.idLabel }}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:1px">
@@ -1093,10 +1095,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagEnergyDailyHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-if value="{{ diagPrefsFailed }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px;font:500 10.5px/1.4 var(--font-body)" data-tone="warn">{{ S.diagPrefsFailedMsg }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px;font:500 10.5px/1.4 var(--font-body)" data-tone="warn">{{ S.diagPrefsFailedMsg }}</div>
 </sc-if>
 <sc-for list="{{ diagEnergyDailyRows }}" as="row" hint-placeholder-count="3">
-<div style="display:flex;flex-direction:column;gap:3px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;flex-direction:column;gap:3px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <div style="font:600 11px/1.3 var(--font-body);color:var(--tx)">{{ row.roleLabel }}</div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2)">{{ row.sourceLabel }}</div>
 <div style="font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx2);white-space:normal;overflow-wrap:break-word">{{ row.idsLabel }}</div>
@@ -1113,7 +1115,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
      comes from; administrators can store it in Home Assistant for everyone.
      Values from casa-core.js vmSharedConfig(). -->
 <sc-if value="{{ settingsTabConfig }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:12px 14px;margin-bottom:14px">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:12px 14px;margin-bottom:14px">
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin-bottom:8px">{{ S.sharedSourceLabel }}</div>
 <div style="font:600 13px/1.4 var(--font-body)">{{ sharedSourceText }}</div>
 <div style="font:500 11px/1.45 var(--font-body);color:var(--tx2);margin-top:6px">{{ S.sharedExplain }}</div>
@@ -1130,7 +1132,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ sharedCanEdit }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:9px">
 <sc-for list="{{ sharedActions }}" as="a" hint-placeholder-count="3">
-<button onClick="{{ a.run }}" style="min-height:44px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1.25 var(--font-body);padding:10px 14px;text-align:left">{{ a.label }}<span style="display:block;font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-top:3px">{{ a.hint }}</span></button>
+<button onClick="{{ a.run }}" style="min-height:44px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1.25 var(--font-body);padding:10px 14px;text-align:left">{{ a.label }}<span style="display:block;font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-top:3px">{{ a.hint }}</span></button>
 </sc-for>
 </div>
 </sc-if>
@@ -1139,13 +1141,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ settingsTabDiagnostica }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagConfigHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px;font:500 11.5px/1.4 var(--font-body);color:var(--tx)">{{ diagConfigSummary }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px;font:500 11.5px/1.4 var(--font-body);color:var(--tx)">{{ diagConfigSummary }}</div>
 <sc-if value="{{ diagConfigOutsideIframe }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px;font:500 10.5px/1.4 var(--font-body)" data-tone="warn">{{ S.diagConfigOutsideIframe }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px;font:500 10.5px/1.4 var(--font-body)" data-tone="warn">{{ S.diagConfigOutsideIframe }}</div>
 </sc-if>
 <sc-if value="{{ hasDiagConfigAttempts }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ diagConfigAttempts }}" as="a" hint-placeholder-count="1">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx2);white-space:normal;overflow-wrap:break-word;flex:1;min-width:0">{{ a.path }}</span>
 <span data-tone="{{ a.tone }}" style="font:600 10.5px/1.4 var(--font-body);color:var(--tx2);flex:none">{{ a.verdictLabel }}</span>
 </div>
@@ -1157,7 +1159,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagCameraHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-for list="{{ diagCameraRows }}" as="row" hint-placeholder-count="2">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ row.label }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ row.value }}</span>
 </div>
@@ -1168,11 +1170,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ hasDiagRingRow }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagRingHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ S.diagRingInUse }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ diagRingValue }}</span>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ S.diagHourlyInUse }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ diagHourlyValue }}</span>
 </div>
@@ -1183,7 +1185,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagAlarmHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-for list="{{ diagAlarmRows }}" as="row" hint-placeholder-count="4">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ row.label }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ row.value }}</span>
 </div>
@@ -1196,7 +1198,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-if value="{{ hasDiagActionRows }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ diagActionRows }}" as="row" hint-placeholder-count="3">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px;user-select:text">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px;user-select:text">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:9px">
 <span style="font:600 11.5px/1.4 var(--font-body);color:var(--tx)">{{ row.domainService }}</span>
 <span style="font:500 10px/1.4 var(--font-body);color:var(--tx2)">{{ row.time }}</span>
@@ -1218,7 +1220,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.diagIrrigationHeading }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-for list="{{ diagIrrigationRows }}" as="row" hint-placeholder-count="1">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ row.name }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ row.value }}</span>
 </div>
@@ -1229,14 +1231,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 10.5px/1 var(--font-body);color:var(--tx2);margin:0 2px 6px">{{ S.environment }}</div>
 <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
 <sc-for list="{{ diagEnvRows }}" as="row" hint-placeholder-count="5">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <span style="font:500 11px/1.4 var(--font-body);color:var(--tx2)">{{ row.label }}</span>
 <span style="font:600 11px/1.4 var(--font-body);color:var(--tx);text-align:right">{{ row.value }}</span>
 </div>
 </sc-for>
 </div>
 
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;overflow:hidden;margin-bottom:16px">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));overflow:hidden;margin-bottom:16px">
 <button onClick="{{ diagReasonsToggle }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 11px;background:transparent;text-align:left">
 <span style="font:600 12.5px/1.3 var(--font-body);color:var(--tx)">{{ S.diagReasonsHeading }} <span style="color:var(--tx2);font-weight:500">· {{ diagReasonTotalLabel }}</span></span>
 <svg width="14" height="14" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:{{ diagReasonsChevRotate }}"><use href="#i-down"></use></svg>
@@ -1245,7 +1247,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="display:flex;flex-direction:column;gap:8px;padding:0 11px 12px">
 
 <sc-if value="{{ hasDiagDuplicateDevices }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-direction:column;gap:6px;background:var(--nu-d);border-radius:14px;padding:11px 12px" data-tone="warn">
+<div style="display:flex;flex-direction:column;gap:6px;background:var(--nu-d);border-radius:calc(14px * var(--rs));padding:11px 12px" data-tone="warn">
 <div style="font:600 11.5px/1.3 var(--font-body)">{{ diagDuplicateDevicesTitle }}</div>
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2)">{{ S.diagDuplicateDevicesBody }}</div>
 <sc-for list="{{ diagDuplicateDevices }}" as="pair" hint-placeholder-count="1">
@@ -1256,7 +1258,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <sc-if value="{{ hasDiagReasonGroups }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ diagReasonGroups }}" as="grp" hint-placeholder-count="3">
-<div style="background:var(--nu-d);border-radius:14px;overflow:hidden">
+<div style="background:var(--nu-d);border-radius:calc(14px * var(--rs));overflow:hidden">
 <button onClick="{{ grp.toggle }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:9px 11px;background:transparent;text-align:left">
 <span style="font:600 11.5px/1.3 var(--font-body);color:var(--tx)">{{ grp.label }} <span style="color:var(--tx2);font-weight:500">({{ grp.count }})</span></span>
 <svg width="12" height="12" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:{{ grp.chevRotate }}"><use href="#i-down"></use></svg>
@@ -1267,7 +1269,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 10.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:2px">{{ grp.explain }}</div>
 </sc-if>
 <sc-for list="{{ grp.rows }}" as="row" hint-placeholder-count="2">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:12px;padding:8px 10px">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(12px * var(--rs));padding:8px 10px">
 <div style="font:600 12px/1.3 var(--font-body);color:var(--tx)">{{ row.name }}</div>
 <div style="font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx2);margin-top:2px;white-space:normal;overflow-wrap:break-word">{{ row.entityIdLabel }}</div>
 <sc-if value="{{ row.hasReasonExtra }}" hint-placeholder-val="{{ false }}">
@@ -1285,7 +1287,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </sc-if>
 </div>
 
-<button onClick="{{ diagCopyRun }}" style="width:100%;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx);font:600 12.5px/1 var(--font-body)">{{ S.diagCopyButton }}</button>
+<button onClick="{{ diagCopyRun }}" style="width:100%;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx);font:600 12.5px/1 var(--font-body)">{{ S.diagCopyButton }}</button>
 <div style="font:500 10px/1.4 var(--font-body);color:var(--tx2);margin:8px 2px 0">{{ S.diagCopyPrivacyNote }}</div>
 </sc-if>
 </div>
@@ -1295,33 +1297,33 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ chistOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ chistClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:52;animation:fade .18s ease"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:53;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;color:var(--tx)">
-<div style="width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--page);box-shadow:0 -18px 44px rgba(20,24,30,.24);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:rise .22s cubic-bezier(.22,1,.36,1)">
+<div style="width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--page);box-shadow:0 -18px 44px rgba(20,24,30,.24);border-radius:calc(26px * var(--rs)) calc(26px * var(--rs)) 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:rise .22s cubic-bezier(.22,1,.36,1)">
 <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px">
 <div style="flex:1;min-width:0">
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)">{{ chistEyebrow }}</div>
 <div style="font-family:var(--font-heading);font-size:22px;line-height:1.15;margin-top:7px">{{ chistTitle }}</div>
 <div style="font:500 12.5px/1.3 var(--font-body);color:var(--tx2);margin-top:4px">{{ chistNow }}</div>
 </div>
-<button onClick="{{ chistClose }}" title="{{ S.settingsBack }}" style="width:48px;height:48px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ chistClose }}" title="{{ S.settingsBack }}" style="width:48px;height:48px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
 <div style="display:flex;gap:8px;margin-bottom:14px">
 <sc-for list="{{ chistRanges }}" as="r" hint-placeholder-count="2">
-<button onClick="{{ r.go }}" data-sel="{{ r.sel }}" style="border-radius:999px;padding:0 18px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ r.label }}</button>
+<button onClick="{{ r.go }}" data-sel="{{ r.sel }}" style="border-radius:var(--r-pill);padding:0 18px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ r.label }}</button>
 </sc-for>
 </div>
 <sc-if value="{{ chistLoading }}" hint-placeholder-val="{{ false }}">
-<div style="height:190px;display:grid;place-items:center;background:var(--gr);box-shadow:var(--nu-ins);border-radius:20px;font:500 12.5px/1.4 var(--font-body);color:var(--tx2)">{{ chistLoadingText }}</div>
+<div style="height:190px;display:grid;place-items:center;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(20px * var(--rs));font:500 12.5px/1.4 var(--font-body);color:var(--tx2)">{{ chistLoadingText }}</div>
 </sc-if>
 <sc-if value="{{ chistEmpty }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:20px;padding:18px;font:500 12.5px/1.5 var(--font-body);color:var(--tx2)">{{ chistEmptyText }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(20px * var(--rs));padding:18px;font:500 12.5px/1.5 var(--font-body);color:var(--tx2)">{{ chistEmptyText }}</div>
 </sc-if>
 <sc-if value="{{ chistFailed }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:20px;padding:18px;font:500 12.5px/1.5 var(--font-body);color:var(--alert)">{{ chistErrorText }}</div>
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(20px * var(--rs));padding:18px;font:500 12.5px/1.5 var(--font-body);color:var(--alert)">{{ chistErrorText }}</div>
 </sc-if>
 <sc-if value="{{ chistReady }}" hint-placeholder-val="{{ false }}">
-<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:20px;padding:16px 14px 10px">
+<div style="background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(20px * var(--rs));padding:16px 14px 10px">
 <div style="position:relative;height:150px;margin:8px 0 6px">
 <svg viewBox="0 0 300 120" preserveAspectRatio="none" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">
 <polygon ref="{{ chistBandRef }}" fill="var(--tint)" stroke="none"></polygon>
@@ -1340,7 +1342,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px">
 <sc-for list="{{ chistStats }}" as="st" hint-placeholder-count="3">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:18px;padding:12px 13px">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(18px * var(--rs));padding:12px 13px">
 <div style="font-family:var(--font-heading);font-size:18px;line-height:1.1">{{ st.val }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ st.label }}</div>
 </div>
@@ -1356,9 +1358,9 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ vacOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ vacClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:52;animation:fade .18s ease"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:53;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;color:var(--tx)">
-<div style="width:min(560px,100%);max-height:90vh;overflow-y:auto;background:var(--page);box-shadow:0 -18px 44px rgba(20,24,30,.24);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:rise .22s cubic-bezier(.22,1,.36,1)">
+<div style="width:min(560px,100%);max-height:90vh;overflow-y:auto;background:var(--page);box-shadow:0 -18px 44px rgba(20,24,30,.24);border-radius:calc(26px * var(--rs)) calc(26px * var(--rs)) 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:rise .22s cubic-bezier(.22,1,.36,1)">
 <div style="display:flex;align-items:center;gap:13px">
-<div style="width:52px;height:52px;border-radius:20px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<div style="width:52px;height:52px;border-radius:calc(20px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="24" height="24" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-bot"></use></svg>
 </div>
 <div style="flex:1;min-width:0">
@@ -1366,37 +1368,37 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:500 12.5px/1.35 var(--font-body);color:var(--tx2);margin-top:3px">{{ vacStatus }}</div>
 </div>
 <sc-if value="{{ vacHasBattery }}" hint-placeholder-val="{{ false }}">
-<span style="font:600 12px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:8px 12px;flex:none">{{ vacBattery }}</span>
+<span style="font:600 12px/1 var(--font-body);color:var(--tx2);background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:8px 12px;flex:none">{{ vacBattery }}</span>
 </sc-if>
-<button onClick="{{ vacClose }}" title="{{ S.settingsBack }}" style="width:48px;height:48px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ vacClose }}" title="{{ S.settingsBack }}" style="width:48px;height:48px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="19" height="19" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px">
 <sc-for list="{{ vacControls }}" as="c" hint-placeholder-count="4">
-<button onClick="{{ c.run }}" style="height:64px;border-radius:18px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;opacity:{{ c.opacity }}">
+<button onClick="{{ c.run }}" style="height:64px;border-radius:calc(18px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12px/1 var(--font-body);color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;opacity:{{ c.opacity }}">
 <svg width="18" height="18" fill="none" stroke="var(--accT)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use ref="{{ c.iconRef }}"></use></svg>{{ c.label }}
 </button>
 </sc-for>
 </div>
 <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
 <sc-for list="{{ vacTabs }}" as="t" hint-placeholder-count="3">
-<button onClick="{{ t.go }}" data-sel="{{ t.sel }}" style="border-radius:999px;padding:0 18px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ t.label }}</button>
+<button onClick="{{ t.go }}" data-sel="{{ t.sel }}" style="border-radius:var(--r-pill);padding:0 18px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ t.label }}</button>
 </sc-for>
 </div>
 
 <sc-if value="{{ vacTabRooms }}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px">
 <sc-for list="{{ vacRooms }}" as="r" hint-placeholder-count="6">
-<button onClick="{{ r.toggle }}" data-sel="{{ r.sel }}" style="height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);display:flex;align-items:center;gap:9px;padding:0 12px;text-align:left;min-width:0">
+<button onClick="{{ r.toggle }}" data-sel="{{ r.sel }}" style="height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);display:flex;align-items:center;gap:9px;padding:0 12px;text-align:left;min-width:0">
 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ r.iconRef }}"></use></svg>
 <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span>
 </button>
 </sc-for>
 </div>
 <div style="display:flex;gap:9px;margin-top:12px">
-<button onClick="{{ vacAllRooms }}" style="height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);padding:0 18px">{{ vacAllLabel }}</button>
-<button onClick="{{ vacClean }}" style="flex:1;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:700 13px/1 var(--font-body);opacity:{{ vacCleanOpacity }}">{{ vacCleanLabel }}</button>
+<button onClick="{{ vacAllRooms }}" style="height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body);padding:0 18px">{{ vacAllLabel }}</button>
+<button onClick="{{ vacClean }}" style="flex:1;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:700 13px/1 var(--font-body);opacity:{{ vacCleanOpacity }}">{{ vacCleanLabel }}</button>
 </div>
 </sc-if>
 
@@ -1405,7 +1407,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacSuctionLabel }}</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{ vacFan }}" as="f" hint-placeholder-count="4">
-<button onClick="{{ f.set }}" data-sel="{{ f.sel }}" style="border-radius:999px;padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ f.label }}</button>
+<button onClick="{{ f.set }}" data-sel="{{ f.sel }}" style="border-radius:var(--r-pill);padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ f.label }}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -1414,15 +1416,15 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ st.isSelect }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{ st.options }}" as="o" hint-placeholder-count="3">
-<button onClick="{{ o.set }}" data-sel="{{ o.sel }}" style="border-radius:999px;padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ o.label }}</button>
+<button onClick="{{ o.set }}" data-sel="{{ o.sel }}" style="border-radius:var(--r-pill);padding:0 16px;height:44px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ o.label }}</button>
 </sc-for>
 </div>
 </sc-if>
 <sc-if value="{{ st.isNumber }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;align-items:center;gap:12px">
-<button onClick="{{ st.dec }}" style="width:48px;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">−</button>
+<button onClick="{{ st.dec }}" style="width:48px;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">−</button>
 <span style="min-width:52px;text-align:center;font-family:var(--font-heading);font-size:22px">{{ st.val }}</span>
-<button onClick="{{ st.inc }}" style="width:48px;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">+</button>
+<button onClick="{{ st.inc }}" style="width:48px;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:700 20px/1 var(--font-body)">+</button>
 </div>
 </sc-if>
 </sc-for>
@@ -1433,7 +1435,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacLastJobLabel }}</div>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
 <sc-for list="{{ vacStats }}" as="x" hint-placeholder-count="2">
-<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:18px;padding:12px 14px">
+<div style="background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(18px * var(--rs));padding:12px 14px">
 <div style="font-family:var(--font-heading);font-size:20px;line-height:1.1">{{ x.val }}</div>
 <div style="font:500 10.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ x.label }}</div>
 </div>
@@ -1444,7 +1446,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacConsumablesLabel }}</div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ vacCare }}" as="x" hint-placeholder-count="4">
-<div style="display:flex;align-items:center;gap:12px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:0 14px;min-height:46px">
+<div style="display:flex;align-items:center;gap:12px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:0 14px;min-height:46px">
 <span style="flex:1;min-width:0;font:600 12.5px/1.3 var(--font-body)">{{ x.label }}</span>
 <span style="font:700 13px/1 var(--font-body);color:{{ x.low }}">{{ x.val }}</span>
 </div>
@@ -1455,7 +1457,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <div style="font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);margin:18px 2px 10px">{{ vacStationLabel }}</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{ vacButtons }}" as="b" hint-placeholder-count="3">
-<button onClick="{{ b.run }}" style="border-radius:16px;padding:0 16px;height:46px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ b.label }}</button>
+<button onClick="{{ b.run }}" style="border-radius:calc(16px * var(--rs));padding:0 16px;height:46px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ b.label }}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -1467,7 +1469,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ diagOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ diagClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:50;animation:fade .18s ease"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:51;inset:0;display:grid;place-items:center;padding:18px;pointer-events:none;color:var(--tx)">
-<div style="width:min(520px,100%);max-height:82vh;overflow-y:auto;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:24px;padding:18px;pointer-events:auto;animation:fade .18s ease">
+<div style="width:min(520px,100%);max-height:82vh;overflow-y:auto;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:calc(24px * var(--rs));padding:18px;pointer-events:auto;animation:fade .18s ease">
 <div style="font-family:var(--font-heading);font-size:18px;line-height:1.2;margin-bottom:10px">{{ S.diagCopyButton }}</div>
 <sc-if value="{{ diagCopied }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 12px/1.4 var(--font-body);color:var(--tx);margin-bottom:10px">{{ S.settingsExportCopied }}</div>
@@ -1475,9 +1477,9 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ diagNotCopied }}" hint-placeholder-val="{{ true }}">
 <div style="font:600 12px/1.4 var(--font-body);color:var(--tx2);margin-bottom:10px">{{ S.settingsExportSelect }}</div>
 </sc-if>
-<textarea value="{{ diagText }}" onChange="{{ diagTextChange }}" onClick="{{ diagTextClick }}" style="width:100%;height:220px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:14px;border:0;padding:12px;font:500 10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx);resize:vertical"></textarea>
+<textarea value="{{ diagText }}" onChange="{{ diagTextChange }}" onClick="{{ diagTextClick }}" style="width:100%;height:220px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(14px * var(--rs));border:0;padding:12px;font:500 10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx);resize:vertical"></textarea>
 <div style="display:flex;margin-top:14px">
-<button onClick="{{ diagClose }}" style="flex:1;height:46px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsBack }}</button>
+<button onClick="{{ diagClose }}" style="flex:1;height:46px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsBack }}</button>
 </div>
 </div>
 </div>
@@ -1486,30 +1488,30 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ settingsScreen2 }}" hint-placeholder-val="{{ false }}">
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;inset:0;z-index:44;background:var(--page);color:var(--tx);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))">
 <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
-<button onClick="{{ settingsBack }}" title="{{ S.settingsBack }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ settingsBack }}" title="{{ S.settingsBack }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="17" height="17" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><use href="#i-chev"></use></svg>
 </button>
 <svg width="22" height="22" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ settingsRoomDetail.iconRef }}"></use></svg>
 <div style="flex:1;min-width:0;font-family:var(--font-heading);font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ settingsRoomDetail.name }}</div>
-<button onClick="{{ closeSettings }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ closeSettings }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="17" height="17" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ settingsRoomDetail.entities }}" as="en" hint-placeholder-count="4">
-<div style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:16px;padding:9px 11px">
+<div style="display:flex;align-items:center;gap:9px;background:var(--gr);box-shadow:var(--nu-sm);border-radius:calc(16px * var(--rs));padding:9px 11px">
 <div style="flex:1;min-width:0">
 <div style="font:600 13px/1.2 var(--font-body);color:{{ en.nameColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ en.name }}</div>
 <div style="font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ en.id }}</div>
 <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-<span style="display:inline-block;background:var(--nu-ins);box-shadow:var(--nu-ins);border-radius:999px;padding:2px 9px;font:600 10.5px/1.4 var(--font-body);color:var(--accT);white-space:nowrap">{{ en.reason }}</span>
+<span style="display:inline-block;background:var(--nu-ins);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:2px 9px;font:600 10.5px/1.4 var(--font-body);color:var(--accT);white-space:nowrap">{{ en.reason }}</span>
 <sc-if value="{{ en.diff }}" hint-placeholder-val="{{ false }}">
 <button onClick="{{ en.clearDiff }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0;background:transparent;font:600 10.5px/1.3 var(--font-body);color:var(--accT)">{{ S.settingsDiffFromConfig }}</button>
 </sc-if>
 </div>
 </div>
-<button onClick="{{ en.toggle }}" style="width:44px;height:26px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
-<span style="position:absolute;top:2px;left:{{ en.thumbLeft }};width:22px;height:22px;border-radius:999px;background:var(--acc);box-shadow:var(--nu-sm)"></span>
+<button onClick="{{ en.toggle }}" style="width:44px;height:26px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-ins);flex:none;position:relative">
+<span style="position:absolute;top:2px;left:{{ en.thumbLeft }};width:22px;height:22px;border-radius:var(--r-pill);background:var(--acc);box-shadow:var(--nu-sm)"></span>
 </button>
 </div>
 </sc-for>
@@ -1519,28 +1521,28 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 
 <sc-if value="{{ sectionResetConfirmOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ sectionResetCancel }}" style="position:fixed;inset:0;background:rgba(20,24,30,.42);backdrop-filter:blur(3px);z-index:50;animation:fade .18s ease"></div>
-<div style="position:fixed;z-index:51;left:50%;bottom:32px;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));background:var(--page);border-radius:22px;box-shadow:0 18px 44px rgba(20,24,30,.3);padding:16px">
+<div style="position:fixed;z-index:51;left:50%;bottom:32px;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));background:var(--page);border-radius:calc(22px * var(--rs));box-shadow:0 18px 44px rgba(20,24,30,.3);padding:16px">
 <div style="font:600 13px/1.4 var(--font-body);color:var(--tx);margin-bottom:4px;text-align:center">{{ S.settingsSectionOrderResetTitle }}</div>
 <div style="font:500 11.5px/1.4 var(--font-body);color:var(--tx2);margin-bottom:12px;text-align:center">{{ S.settingsSectionOrderResetBody }}</div>
 <div style="display:flex;gap:8px">
-<button onClick="{{ sectionResetCancel }}" style="flex:1;height:48px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsBack }}</button>
-<button onClick="{{ sectionResetConfirmRun }}" style="flex:1;height:48px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsReset }}</button>
+<button onClick="{{ sectionResetCancel }}" style="flex:1;height:48px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsBack }}</button>
+<button onClick="{{ sectionResetConfirmRun }}" style="flex:1;height:48px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsReset }}</button>
 </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ longMenuOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ longMenuClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.42);backdrop-filter:blur(3px);z-index:50;animation:fade .18s ease"></div>
-<div style="position:fixed;z-index:51;left:50%;bottom:32px;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));background:var(--page);border-radius:22px;box-shadow:0 18px 44px rgba(20,24,30,.3);padding:16px">
+<div style="position:fixed;z-index:51;left:50%;bottom:32px;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));background:var(--page);border-radius:calc(22px * var(--rs));box-shadow:0 18px 44px rgba(20,24,30,.3);padding:16px">
 <div style="font:600 13px/1.3 var(--font-body);color:var(--tx2);margin-bottom:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ longMenuName }}</div>
-<button onClick="{{ longMenuHide }}" style="width:100%;height:48px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 13px/1 var(--font-body)">{{ S.settingsLongPressHide }}</button>
+<button onClick="{{ longMenuHide }}" style="width:100%;height:48px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 13px/1 var(--font-body)">{{ S.settingsLongPressHide }}</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ exportClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:50;animation:fade .18s ease"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:51;inset:0;display:grid;place-items:center;padding:18px;pointer-events:none;color:var(--tx)">
-<div style="width:min(520px,100%);max-height:82vh;overflow-y:auto;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:24px;padding:18px;pointer-events:auto;animation:fade .18s ease">
+<div style="width:min(520px,100%);max-height:82vh;overflow-y:auto;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:calc(24px * var(--rs));padding:18px;pointer-events:auto;animation:fade .18s ease">
 <div style="font-family:var(--font-heading);font-size:18px;line-height:1.2;margin-bottom:10px">{{ S.settingsExport }}</div>
 <sc-if value="{{ exportCopied }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 12px/1.4 var(--font-body);color:var(--accT);margin-bottom:10px">{{ S.settingsExportCopied }}</div>
@@ -1548,20 +1550,20 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ exportNotCopied }}" hint-placeholder-val="{{ true }}">
 <div style="font:600 12px/1.4 var(--font-body);color:var(--tx2);margin-bottom:10px">{{ S.settingsExportSelect }}</div>
 </sc-if>
-<textarea value="{{ exportText }}" onChange="{{ exportTextChange }}" onClick="{{ exportTextClick }}" style="width:100%;height:200px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:14px;border:0;padding:12px;font:500 10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx);resize:vertical"></textarea>
+<textarea value="{{ exportText }}" onChange="{{ exportTextChange }}" onClick="{{ exportTextClick }}" style="width:100%;height:200px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:calc(14px * var(--rs));border:0;padding:12px;font:500 10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx);resize:vertical"></textarea>
 <div style="font:600 12px/1.4 var(--font-body);margin-top:14px;margin-bottom:10px">{{ S.settingsExportOffer }}</div>
 <div style="display:flex;gap:9px">
-<button onClick="{{ exportClearOverrides }}" style="flex:1;height:46px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsExportClear }}</button>
-<button onClick="{{ exportKeepOverrides }}" style="flex:1;height:46px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsExportKeep }}</button>
+<button onClick="{{ exportClearOverrides }}" style="flex:1;height:46px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--accT);font:600 12.5px/1 var(--font-body)">{{ S.settingsExportClear }}</button>
+<button onClick="{{ exportKeepOverrides }}" style="flex:1;height:46px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);color:var(--tx2);font:600 12.5px/1 var(--font-body)">{{ S.settingsExportKeep }}</button>
 </div>
 </div>
 </div>
 </sc-if>
 
 <div style="position:fixed;left:0;right:0;bottom:0;background:var(--page);padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 18px rgba(0,0,0,.06);z-index:5">
-<div data-m="tabbar" style="max-width:540px;margin:0 auto;display:flex;gap:2px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:999px;padding:5px;overflow-x:auto">
+<div data-m="tabbar" style="max-width:540px;margin:0 auto;display:flex;gap:2px;background:var(--gr);box-shadow:var(--nu-ins);border-radius:var(--r-pill);padding:5px;overflow-x:auto">
 <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
-<button onClick="{{ t.go }}" data-sel="{{ t.sel }}" style="flex:1 1 auto;min-width:44px;height:54px;border-radius:999px;background:transparent;color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px">
+<button onClick="{{ t.go }}" data-sel="{{ t.sel }}" style="flex:1 1 auto;min-width:44px;height:54px;border-radius:var(--r-pill);background:transparent;color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px">
 <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use ref="{{ t.iconRef }}"></use></svg>
 <span style="font:600 9.5px/1 var(--font-body);letter-spacing:.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.label }}</span>
 </button>
@@ -1574,7 +1576,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ scenarioBarVisible }}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));background:#14171c;display:flex;gap:6px;padding:6px 8px;overflow-x:auto;box-shadow:0 -1px 0 rgba(0,0,0,.4);z-index:6">
 <sc-for list="{{ scenarioItems }}" as="sc" hint-placeholder-count="7">
-<button onClick="{{ sc.go }}" style="flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;background:{{ sc.bg }};color:{{ sc.fg }};font:600 11.5px/1 var(--font-body);letter-spacing:.02em;white-space:nowrap">{{ sc.label }}</button>
+<button onClick="{{ sc.go }}" style="flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:calc(8px * var(--rs));background:{{ sc.bg }};color:{{ sc.fg }};font:600 11.5px/1 var(--font-body);letter-spacing:.02em;white-space:nowrap">{{ sc.label }}</button>
 </sc-for>
 </div>
 </sc-if>
@@ -1584,18 +1586,18 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ sharedEditorOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ sharedEditorClose }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:48"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:49;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none;color:var(--tx)">
-<div style="width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:26px;padding:18px;pointer-events:auto">
+<div style="width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:calc(26px * var(--rs));padding:18px;pointer-events:auto">
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
 <div style="flex:1;font-family:var(--font-heading);font-size:19px;line-height:1.15">{{ S.sharedEditorTitle }}</div>
-<button onClick="{{ sharedEditorClose }}" aria-label="{{ S.pinCancel }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ sharedEditorClose }}" aria-label="{{ S.pinCancel }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="17" height="17" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
-<textarea spellcheck="false" value="{{ sharedEditorText }}" onChange="{{ sharedEditorInput }}" style="flex:1;min-height:320px;width:100%;resize:vertical;border:0;outline:0;border-radius:16px;background:var(--gr);box-shadow:var(--nu-ins);padding:12px;font:500 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tx)"></textarea>
+<textarea spellcheck="false" value="{{ sharedEditorText }}" onChange="{{ sharedEditorInput }}" style="flex:1;min-height:320px;width:100%;resize:vertical;border:0;outline:0;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-ins);padding:12px;font:500 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tx)"></textarea>
 <sc-if value="{{ sharedEditorHasError }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 11.5px/1.4 var(--font-body);color:var(--accT);margin-top:10px">{{ sharedEditorError }}</div>
 </sc-if>
-<button onClick="{{ sharedEditorSave }}" data-sel="true" style="height:48px;margin-top:12px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);font:600 13px/1 var(--font-body);color:var(--tx)">{{ sharedEditorSaveLabel }}</button>
+<button onClick="{{ sharedEditorSave }}" data-sel="true" style="height:48px;margin-top:12px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 13px/1 var(--font-body);color:var(--tx)">{{ sharedEditorSaveLabel }}</button>
 </div>
 </div>
 </sc-if>
@@ -1603,12 +1605,12 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <!-- v2 — migration notice for a 1.x HACS Dashboard install updated to 2.0
      (vmMigration). It keeps working; this says how to switch, once. -->
 <sc-if value="{{ migrationShow }}" hint-placeholder-val="{{ false }}">
-<div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:65;left:50%;top:14px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--page);box-shadow:0 18px 44px rgba(20,24,30,.3);border-radius:18px;padding:14px 16px;color:var(--tx)">
+<div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:65;left:50%;top:14px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--page);box-shadow:0 18px 44px rgba(20,24,30,.3);border-radius:calc(18px * var(--rs));padding:14px 16px;color:var(--tx)">
 <div style="font:700 13.5px/1.3 var(--font-body)">{{ S.migrationTitle }}</div>
 <div style="font:500 11.5px/1.45 var(--font-body);color:var(--tx2);margin-top:5px">{{ S.migrationBody }}</div>
 <div style="display:flex;gap:9px;margin-top:10px">
-<button onClick="{{ migrationOpenGuide }}" data-sel="true" style="flex:1;min-height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1.2 var(--font-body);color:var(--tx)">{{ S.migrationGuide }}</button>
-<button onClick="{{ migrationDismiss }}" style="flex:1;min-height:44px;border-radius:14px;background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1.2 var(--font-body);color:var(--tx2)">{{ S.migrationLater }}</button>
+<button onClick="{{ migrationOpenGuide }}" data-sel="true" style="flex:1;min-height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1.2 var(--font-body);color:var(--tx)">{{ S.migrationGuide }}</button>
+<button onClick="{{ migrationDismiss }}" style="flex:1;min-height:44px;border-radius:calc(14px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 12.5px/1.2 var(--font-body);color:var(--tx2)">{{ S.migrationLater }}</button>
 </div>
 </div>
 </sc-if>
@@ -1620,24 +1622,24 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ pinOpen }}" hint-placeholder-val="{{ false }}">
 <div onClick="{{ pinCancel }}" style="position:fixed;inset:0;background:rgba(20,24,30,.52);backdrop-filter:blur(3px);z-index:46"></div>
 <div data-nu="1" data-theme="{{ theme }}" style="position:fixed;z-index:47;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none;color:var(--tx)">
-<div style="width:min(340px,100%);background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:30px;padding:22px;pointer-events:auto">
+<div style="width:min(340px,100%);background:var(--page);box-shadow:0 22px 54px rgba(20,24,30,.3);border-radius:calc(30px * var(--rs));padding:22px;pointer-events:auto">
 <div style="display:flex;align-items:center;gap:12px">
-<div style="width:44px;height:44px;border-radius:17px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<div style="width:44px;height:44px;border-radius:calc(17px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="20" height="20" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"></use></svg>
 </div>
 <div style="flex:1;min-width:0">
 <div style="font-family:var(--font-heading);font-size:19px;line-height:1.15">{{ S.pinTitle }}</div>
 <div style="font:500 11.5px/1.3 var(--font-body);color:var(--tx2);margin-top:3px">{{ pinAction }}</div>
 </div>
-<button onClick="{{ pinCancel }}" aria-label="{{ S.pinCancel }}" style="width:44px;height:44px;border-radius:999px;background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
+<button onClick="{{ pinCancel }}" aria-label="{{ S.pinCancel }}" style="width:44px;height:44px;border-radius:var(--r-pill);background:var(--gr);box-shadow:var(--nu-sm);display:grid;place-items:center;flex:none">
 <svg width="17" height="17" fill="none" stroke="var(--tx2)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"></use></svg>
 </button>
 </div>
 <sc-if value="{{ pinNumeric }}" hint-placeholder-val="{{ true }}">
-<div style="height:52px;margin-top:18px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-ins);display:grid;place-items:center;font:700 22px/1 var(--font-body);letter-spacing:8px;color:var(--tx)">{{ pinDots }}</div>
+<div style="height:52px;margin-top:18px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-ins);display:grid;place-items:center;font:700 22px/1 var(--font-body);letter-spacing:8px;color:var(--tx)">{{ pinDots }}</div>
 </sc-if>
 <sc-if value="{{ pinIsText }}" hint-placeholder-val="{{ false }}">
-<input type="password" autocomplete="off" aria-label="{{ S.pinTitle }}" value="{{ pinValue }}" onChange="{{ pinInput }}" onKeyDown="{{ pinKeyDown }}" style="display:block;width:100%;height:52px;margin-top:18px;border:0;outline:0;border-radius:16px;background:var(--gr);box-shadow:var(--nu-ins);text-align:center;font:700 18px/1 var(--font-body);color:var(--tx)">
+<input type="password" autocomplete="off" aria-label="{{ S.pinTitle }}" value="{{ pinValue }}" onChange="{{ pinInput }}" onKeyDown="{{ pinKeyDown }}" style="display:block;width:100%;height:52px;margin-top:18px;border:0;outline:0;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-ins);text-align:center;font:700 18px/1 var(--font-body);color:var(--tx)">
 </sc-if>
 <sc-if value="{{ pinHasError }}" hint-placeholder-val="{{ false }}">
 <div style="font:600 11.5px/1.4 var(--font-body);color:var(--accT);margin-top:10px;text-align:center">{{ S.pinRejected }}</div>
@@ -1645,12 +1647,12 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
 <sc-if value="{{ pinNumeric }}" hint-placeholder-val="{{ true }}">
 <div style="display:grid;grid-template-columns:repeat(3,64px);gap:12px;justify-content:center;margin-top:18px">
 <sc-for list="{{ pinKeys }}" as="k" hint-placeholder-count="12">
-<button onClick="{{ k.run }}" aria-label="{{ k.aria }}" data-sel="{{ k.isOk }}" style="width:64px;height:64px;border-radius:20px;background:var(--gr);box-shadow:var(--nu-sm);font:600 20px/1 var(--font-body);color:var(--tx)">{{ k.label }}</button>
+<button onClick="{{ k.run }}" aria-label="{{ k.aria }}" data-sel="{{ k.isOk }}" style="width:64px;height:64px;border-radius:calc(20px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 20px/1 var(--font-body);color:var(--tx)">{{ k.label }}</button>
 </sc-for>
 </div>
 </sc-if>
 <sc-if value="{{ pinIsText }}" hint-placeholder-val="{{ false }}">
-<button onClick="{{ pinSubmit }}" data-sel="true" style="display:block;width:100%;height:52px;margin-top:14px;border-radius:16px;background:var(--gr);box-shadow:var(--nu-sm);font:600 14px/1 var(--font-body);color:var(--tx)">{{ pinSubmitLabel }}</button>
+<button onClick="{{ pinSubmit }}" data-sel="true" style="display:block;width:100%;height:52px;margin-top:14px;border-radius:calc(16px * var(--rs));background:var(--gr);box-shadow:var(--nu-sm);font:600 14px/1 var(--font-body);color:var(--tx)">{{ pinSubmitLabel }}</button>
 </sc-if>
 </div>
 </div>
@@ -1660,7 +1662,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:5px solid var(
      mount animation). Cleared above both the tab bar and the scenario bar
      so it's never obscured by either. -->
 <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-<div style="position:fixed;z-index:20;left:16px;right:16px;bottom:calc(160px + env(safe-area-inset-bottom));background:var(--page);box-shadow:0 18px 44px rgba(20,24,30,.3);border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:10px;color:var(--tx)">
+<div style="position:fixed;z-index:20;left:16px;right:16px;bottom:calc(160px + env(safe-area-inset-bottom));background:var(--page);box-shadow:0 18px 44px rgba(20,24,30,.3);border-radius:calc(16px * var(--rs));padding:13px 16px;display:flex;align-items:center;gap:10px;color:var(--tx)">
 <svg width="17" height="17" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-alert"></use></svg>
 <span style="font:600 12.5px/1.4 var(--font-body)">{{ toastText }}</span>
 </div>

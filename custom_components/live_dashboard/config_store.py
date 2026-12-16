@@ -3,8 +3,14 @@
 Until 1.x the dashboard's configuration lived only in
 config/www/live_dashboard_config.js, edited by hand. With the integration it
 can live here instead: one object, the same for every user and device,
-written from the dashboard's Settings -> Configuration by an administrator.
-When it is set it wins over the file; clearing it falls back to the file.
+written from the integration's Configure form or from the dashboard's
+Settings -> Configuration by an administrator. Since 2.4 it wins over the
+file key by key (see effective_config): what it doesn't set still comes from
+the file.
+
+The form can't read the file itself (it is JavaScript, evaluated by the
+browser), so the dashboard reports what it loaded from it: `file_seen`
+keeps the last copy, used only to show the form's current values.
 
 The stored object has exactly the shape of window.CASA_CONFIG (see
 public/live_dashboard_config.example.js): this module doesn't interpret it,
@@ -30,6 +36,7 @@ MAX_CONFIG_BYTES = 256 * 1024
 
 WS_GET = f"{DOMAIN}/config/get"
 WS_SET = f"{DOMAIN}/config/set"
+WS_FILE_SEEN = f"{DOMAIN}/config/file_seen"
 
 
 class SharedConfig:
@@ -46,11 +53,41 @@ class SharedConfig:
 
     async def async_set(self, config: dict[str, Any] | None, user_name: str | None) -> None:
         self.data = {
+            **self.data,
             "config": config,
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "updated_by": user_name,
         }
         await self._store.async_save(self.data)
+
+    async def async_file_seen(self, config: dict[str, Any] | None) -> None:
+        """Remember the file config a dashboard loaded (only when it changed)."""
+        if self.data.get("file_config") == config:
+            return
+        self.data = {**self.data, "file_config": config}
+        await self._store.async_save(self.data)
+
+    @property
+    def stored(self) -> dict[str, Any]:
+        config = self.data.get("config")
+        return dict(config) if isinstance(config, dict) else {}
+
+    @property
+    def effective(self) -> dict[str, Any]:
+        return effective_config(self.data.get("file_config"), self.data.get("config"))
+
+
+def effective_config(file_cfg: Any, stored: Any) -> dict[str, Any]:
+    """What the dashboard ends up using: the stored config over the file, key
+    by key, one level deep for objects (rooms, energy, cameras, ...). Same
+    rule as mergeLayers() in public/casa-core.js."""
+    base = dict(file_cfg) if isinstance(file_cfg, dict) else {}
+    for key, value in (stored if isinstance(stored, dict) else {}).items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            base[key] = {**base[key], **value}
+        else:
+            base[key] = value
+    return base
 
 
 def validate_config(config: Any) -> str | None:
@@ -89,5 +126,16 @@ def async_register_websocket(hass: HomeAssistant, shared: SharedConfig) -> None:
         await shared.async_set(msg["config"], user.name if user else None)
         connection.send_result(msg["id"], shared.data)
 
+    @websocket_api.require_admin
+    @websocket_api.websocket_command({vol.Required("type"): WS_FILE_SEEN, vol.Required("config"): vol.Any(None, dict)})
+    @websocket_api.async_response
+    async def ws_file_seen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+        if validate_config(msg["config"]):
+            connection.send_result(msg["id"], False)
+            return
+        await shared.async_file_seen(msg["config"])
+        connection.send_result(msg["id"], True)
+
     websocket_api.async_register_command(hass, ws_get)
     websocket_api.async_register_command(hass, ws_set)
+    websocket_api.async_register_command(hass, ws_file_seen)

@@ -20,8 +20,37 @@ const DEFAULT_CONFIG = {
   // Settings-panel-related (v1.5.0): config-level hide lists the panel's
   // per-user overrides layer on top of — see the note in
   // live_dashboard_config.example.js for how the two relate.
-  entities: { hide: [] }, modules: { hide: [] }
+  entities: { hide: [] }, modules: { hide: [] },
+  // v2.4 — dashboard style: 'classic' | 'swiss' | 'glass' (themes.css).
+  style: 'classic'
 };
+// v2.4 — styles themes.css defines. ?style= in the URL wins over the config
+// (handy for trying one on a single tablet); anything unknown falls back to
+// Classic, the page's own built-in look.
+const STYLES = ['classic', 'swiss', 'glass'];
+function applyStyle(cfg) {
+  const q = new URLSearchParams(location.search).get('style');
+  const style = [q, cfg && cfg.style].find((x) => STYLES.includes(x)) || 'classic';
+  const root = typeof document !== 'undefined' && document.documentElement;
+  if (root && root.dataset.style !== style) root.dataset.style = style;
+  return style;
+}
+applyStyle(null);
+// v2.4 — the config stored in Home Assistant (integration's Configure form,
+// or the JSON editor) over live_dashboard_config.js, key by key and one
+// level deep for objects: storing only energy.production keeps the file's
+// other energy sensors. A stored null means "automatic" and does override
+// the file. Before 2.4 a stored config replaced the file whole, so saving
+// one field from the form would have silently dropped everything else.
+// Same rule as effective_config() in config_store.py.
+function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+function mergeLayers(fileCfg, stored) {
+  const out = Object.assign({}, isPlain(fileCfg) ? fileCfg : {});
+  for (const [k, v] of Object.entries(isPlain(stored) ? stored : {})) {
+    out[k] = isPlain(v) && isPlain(out[k]) ? Object.assign({}, out[k], v) : v;
+  }
+  return out;
+}
 function mergeConfig(user) {
   const u = user || {};
   return Object.assign({}, DEFAULT_CONFIG, u, {
@@ -621,7 +650,15 @@ function base(DCLogic) {
     this.sharedConfigInfo = sharedInfo;
     // The demo backend ships its own config so Energy/Irrigation/Vehicle/
     // alarm/modes are all visible without anyone writing a config.js.
-    const cfg = mergeConfig(kind === 'demo' ? window.CasaBackendDemo.DEMO_CONFIG : (sharedCfg || userConfig));
+    // v2.4 — key by key (mergeLayers): what is stored in Home Assistant
+    // wins, everything it doesn't set still comes from the file.
+    const cfg = mergeConfig(kind === 'demo' ? window.CasaBackendDemo.DEMO_CONFIG : mergeLayers(userConfig, sharedCfg));
+    // The integration's Configure form can't evaluate the file itself: tell
+    // it what this page loaded, so the form shows the values really in use.
+    // Admin-only on the HA side; anyone else just gets an error, ignored.
+    if (kind !== 'demo' && this.panelInstall === 'integration' && be.ws && userConfig) {
+      be.ws({ type: 'live_dashboard/config/file_seen', config: JSON.parse(JSON.stringify(userConfig)) }).catch(() => {});
+    }
     let registries = { areas: [], devices: [], entities: [] };
     if (be.registries) {
       try { registries = await be.registries(); }
@@ -645,6 +682,7 @@ function base(DCLogic) {
     this.be = be;
     this.kind = kind;
     this.cfg = cfg;
+    applyStyle(cfg);
     this.registries = registries;
     this.t = t;
     this.strings = strings; // exposed to the template as `S` for static labels — see renderVals()
@@ -2836,5 +2874,5 @@ function chartGeometry(points, start, end, w, h, withBand) {
   return { line, band, lo, hi };
 }
 
-window.CasaCore = { base, parseSharedConfigText, parseHistoryRows, parseStatsRows, bucketSeries, chartGeometry, DEFAULT_CONFIG, mergeConfig, ASSET_V, bust, loadScript, switchScenario, CONFIG_PATHS, loadUserConfig };
+window.CasaCore = { base, STYLES, applyStyle, mergeLayers, parseSharedConfigText, parseHistoryRows, parseStatsRows, bucketSeries, chartGeometry, DEFAULT_CONFIG, mergeConfig, ASSET_V, bust, loadScript, switchScenario, CONFIG_PATHS, loadUserConfig };
 })();

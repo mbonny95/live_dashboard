@@ -1,0 +1,58 @@
+/* v2.4 — dashboard styles. The page itself defines the Classic style (soft
+   neumorphism) in its own <style>; this file only overrides the theme
+   variables when <html data-style="…"> picks another one. casa-core.js sets
+   that attribute from the config's `style` key (or ?style= in the URL).
+
+   A style is a set of values for the same variables, day and night:
+   colours, the corner factor --rs (every corner in the pages is
+   calc(Npx * var(--rs))), --r-pill for pills and round buttons, fonts and
+   the four --nu-* shadows. Same layout, same sizes, same touch targets.
+
+   Energy roles keep their grammar in every style (CLAUDE.md): --sage is the
+   sun family, --acc the grid family, --feed a lighter sun. */
+
+/* ---------- Swiss: square, white planes, strong type, red signal ---------- */
+html[data-style="swiss"] [data-theme]{
+  --font-heading:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --font-body:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --rs:.12;--r-pill:3px}
+html[data-style="swiss"] [data-theme="day"]{
+  --page:#f3f3f1;--gr:#ffffff;--nu-d:#d9d9d6;--nu-l:rgba(0,0,0,0);--tx:#0a0a0a;--tx2:#575757;
+  --acc:#e3120b;--accT:#b00d08;--sage:#e6a000;--sageT:#8a5d00;--feed:#f5d27a;--onAcc:#fff;
+  --tint:rgba(227,18,11,.07);--warn:#c77700;--alert:#c40d07;--ok:#1d7a3e;--line:#dcdcd9}
+html[data-style="swiss"] [data-theme="night"]{
+  --page:#0a0a0a;--gr:#151515;--nu-d:#2a2a2a;--nu-l:rgba(0,0,0,0);--tx:#f5f5f5;--tx2:#9a9a9a;
+  --acc:#ff3b30;--accT:#ff7a72;--sage:#ffc23d;--sageT:#ffd77a;--feed:#ffe3a3;--onAcc:#0a0a0a;
+  --tint:rgba(255,59,48,.13);--warn:#ffab3d;--alert:#ff5c52;--ok:#5fd38a;--line:#2a2a2a}
+html[data-style="swiss"] [data-theme][data-nu],html[data-style="swiss"] [data-theme] [data-nu]{
+  --nu-out:0 0 0 1px var(--line);--nu-sm:0 0 0 1px var(--line);
+  --nu-in:inset 0 0 0 1px var(--line);--nu-ins:inset 0 0 0 1px var(--line)}
+
+/* ---------- Glass: frosted panels over a soft colour field ---------- */
+html[data-style="glass"] [data-theme]{
+  --font-heading:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --rs:.5;--r-pill:999px}
+html[data-style="glass"] [data-theme="day"]{
+  --page:radial-gradient(60% 70% at 10% 10%,#cfe3ff 0%,transparent 60%),radial-gradient(55% 60% at 90% 20%,#ffd9c7 0%,transparent 60%),radial-gradient(70% 70% at 60% 100%,#d6f5e3 0%,transparent 60%),#eef1f6;
+  --gr:rgba(255,255,255,.55);--nu-d:rgba(30,40,70,.12);--nu-l:rgba(0,0,0,0);--tx:#111827;--tx2:#4b5568;
+  --acc:#f0582a;--accT:#b93a12;--sage:#1fa855;--sageT:#13803f;--feed:#8fe3a9;--onAcc:#fff;
+  --tint:rgba(240,88,42,.12);--warn:#c77b00;--alert:#d32f2f;--ok:#13803f;
+  --line:rgba(255,255,255,.8);--lift:0 8px 24px rgba(30,40,70,.08)}
+html[data-style="glass"] [data-theme="night"]{
+  --page:radial-gradient(60% 70% at 10% 0%,#163a5c 0%,transparent 60%),radial-gradient(55% 60% at 95% 30%,#3a1f4f 0%,transparent 60%),radial-gradient(70% 60% at 50% 100%,#0f3b33 0%,transparent 60%),#070b12;
+  --gr:rgba(255,255,255,.07);--nu-d:rgba(0,0,0,.4);--nu-l:rgba(0,0,0,0);--tx:#f1f4f9;--tx2:#9aa6b8;
+  --acc:#ff7a4d;--accT:#ffa585;--sage:#3ddc84;--sageT:#86efac;--feed:#a7f3c4;--onAcc:#070b12;
+  --tint:rgba(255,122,77,.15);--warn:#ffb340;--alert:#ff6b6b;--ok:#86efac;
+  --line:rgba(255,255,255,.12);--lift:0 10px 30px rgba(0,0,0,.35)}
+html[data-style="glass"] [data-theme][data-nu],html[data-style="glass"] [data-theme] [data-nu]{
+  --nu-out:var(--lift),0 0 0 1px var(--line);--nu-sm:0 0 0 1px var(--line);
+  --nu-in:inset 0 0 0 1px var(--line);--nu-ins:inset 0 0 0 1px var(--line)}
+/* Frosting only on the cards (the elements carrying the outer shadow), not
+   on every button: backdrop blur is the expensive part on older tablets. */
+html[data-style="glass"] [data-theme] [style*="box-shadow:var(--nu-out)"]{
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+
+/* ---------- Both flat styles: a selected control is outlined, not pressed in ---------- */
+html[data-style="swiss"] [data-sel="true"],html[data-style="glass"] [data-sel="true"]{
+  box-shadow:inset 0 0 0 1.5px var(--acc)!important}

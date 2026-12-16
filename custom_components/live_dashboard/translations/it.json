@@ -27,6 +27,20 @@
     "step": {
       "init": {
         "title": "Live Dashboard",
+        "description": "Cosa vuoi configurare? Ogni voce si salva da sola. I campi vuoti restano automatici: la dashboard trova da sé stanze, allarme, meteo, telecamere ed energia. Se usi il file live_dashboard_config.js, apri la dashboard una volta da amministratore, così qui vedi anche i valori che imposta: quelli che cambi qui hanno la precedenza sul file.",
+        "menu_options": {
+          "appearance": "Aspetto",
+          "rooms": "Stanze",
+          "home": "Casa",
+          "energy": "Energia",
+          "cameras": "Telecamere",
+          "weather_station": "Stazione meteo",
+          "advanced": "Avanzate",
+          "panel": "Pannello nella barra laterale"
+        }
+      },
+      "panel": {
+        "title": "Live Dashboard",
         "description": "Dove compare la dashboard nella barra laterale.",
         "data": {
           "sidebar_title": "Titolo nella barra laterale",
@@ -36,6 +50,141 @@
         },
         "data_description": {
           "url_path": "Dove si apre il pannello: casa vuol dire /casa."
+        }
+      },
+      "appearance": {
+        "title": "Aspetto",
+        "description": "Vale per tutti gli utenti e i dispositivi. Ogni tema ha la versione giorno e notte.",
+        "data": {
+          "style": "Tema",
+          "language": "Lingua"
+        },
+        "data_description": {
+          "style": "Stesse schermate e stesse misure, cambia lo stile: colori, angoli, ombre e caratteri.",
+          "language": "Automatica segue la lingua del tuo profilo Home Assistant."
+        }
+      },
+      "rooms": {
+        "title": "Stanze",
+        "description": "Le stanze sono le aree di Home Assistant. Qui scegli solo l'ordine e cosa nascondere.",
+        "data": {
+          "order": "Stanze in evidenza",
+          "hide": "Stanze nascoste",
+          "max": "Numero massimo di stanze"
+        },
+        "data_description": {
+          "order": "Compaiono per prime, in quest'ordine. Le altre seguono. Vuoto = automatico.",
+          "hide": "Non compaiono nella dashboard.",
+          "max": "Riquadri nella vista Casa. Oltre, la colonna scorre."
+        }
+      },
+      "home": {
+        "title": "Casa",
+        "description": "Ogni campo vuoto resta automatico.",
+        "data": {
+          "alarm": "Allarme",
+          "weather": "Meteo",
+          "people": "Persone",
+          "hidden_modules": "Sezioni nascoste a tutti"
+        },
+        "data_description": {
+          "alarm": "Serve solo se ne hai più di uno. Vuoto = automatico.",
+          "weather": "Vuoto = automatico.",
+          "people": "Chi compare in «Chi è in casa», in quest'ordine. Vuoto = tutte le persone.",
+          "hidden_modules": "Una sezione senza dati è già nascosta da sola. Ogni utente può cambiare questa scelta dalle impostazioni della dashboard."
+        },
+        "sections": {
+          "modes": {
+            "name": "Modalità casa",
+            "description": "Un selettore le cui opzioni diventano pulsanti, e lo script che riceve la modalità scelta. Facoltativo.",
+            "data": {
+              "modes_select": "Selettore delle modalità",
+              "modes_script": "Script"
+            }
+          }
+        }
+      },
+      "energy": {
+        "title": "Energia",
+        "description": "Tutto facoltativo: se lasci vuoto, i sensori arrivano dalla dashboard Energia di Home Assistant. Compila solo ciò che vuoi cambiare.",
+        "sections": {
+          "now": {
+            "name": "Adesso (potenza)",
+            "data": {
+              "production": "Produzione",
+              "consumption": "Consumo casa",
+              "grid_import": "Prelievo dalla rete",
+              "grid_export": "Immissione in rete"
+            }
+          },
+          "today": {
+            "name": "Oggi (contatori giornalieri)",
+            "description": "Contatori che si azzerano a mezzanotte.",
+            "data": {
+              "production_today": "Prodotta oggi",
+              "grid_today": "Prelevata oggi",
+              "grid_export_today": "Immessa oggi",
+              "consumption_today": "Consumata oggi"
+            }
+          },
+          "battery": {
+            "name": "Batteria",
+            "data": {
+              "battery_soc": "Carica",
+              "battery_power": "Potenza"
+            }
+          },
+          "other": {
+            "name": "Altro",
+            "data": {
+              "price": "Prezzo dell'energia",
+              "inverter_status": "Stato dell'inverter"
+            },
+            "data_description": {
+              "price": "Sensore in valuta al kWh.",
+              "inverter_status": "Sensore con uno stato testuale."
+            }
+          }
+        }
+      },
+      "cameras": {
+        "title": "Telecamere",
+        "description": "Le telecamere si trovano da sole. Qui scegli solo cosa cambiare.",
+        "data": {
+          "primary": "Telecamera principale",
+          "hide": "Telecamere nascoste",
+          "hide_until_tap": "Mostra solo al tocco",
+          "snapshot_interval": "Aggiornamento anteprime",
+          "grid_tab": "Griglia a 3 colonne oltre"
+        },
+        "data_description": {
+          "primary": "Quella in evidenza nella vista Casa. Vuoto = automatico. (prima quella con movimento)",
+          "hide_until_tap": "Un'icona al posto dell'anteprima finché non la tocchi: utile per le telecamere interne su un tablet in corridoio.",
+          "grid_tab": "Numero di telecamere oltre cui la griglia passa da 2 a 3 colonne."
+        }
+      },
+      "weather_station": {
+        "title": "Stazione meteo",
+        "description": "Se hai una stazione meteo locale, i suoi sensori prendono il posto dei dati dell'entità meteo. Tutto facoltativo.",
+        "data": {
+          "temp": "Temperatura",
+          "humidity": "Umidità",
+          "feels_like": "Temperatura percepita",
+          "dew_point": "Punto di rugiada",
+          "wind": "Vento",
+          "rain": "Pioggia",
+          "irradiance": "Irraggiamento",
+          "et0": "ET0"
+        }
+      },
+      "advanced": {
+        "title": "Avanzate",
+        "description": "Per tutto il resto (icone delle stanze, azioni rapide, veicolo, elettrodomestici, irrigazione manuale) usa l'editor nella dashboard: Impostazioni → Configurazione.",
+        "data": {
+          "hidden_entities": "Entità nascoste a tutti"
+        },
+        "data_description": {
+          "hidden_entities": "Spariscono da schede, pannelli ed elenco «Accese adesso». Ogni utente può farle ricomparire dalle impostazioni della dashboard."
         }
       }
     },
@@ -56,6 +205,34 @@
     "legacy_dashboard_installed": {
       "title": "Live Dashboard: è ancora installata la vecchia Dashboard 1.x",
       "description": "La cartella {path} appartiene a Live Dashboard 1.x, installata in HACS come Dashboard. Ora la dashboard la serve l'integrazione: in HACS rimuovi la voce \"Live Dashboard\" di tipo Dashboard (il tuo config/www/live_dashboard_config.js non viene toccato). L'avviso sparisce al riavvio successivo, quando la cartella non c'è più."
+    }
+  },
+  "selector": {
+    "style": {
+      "options": {
+        "classic": "Classico",
+        "swiss": "Svizzero",
+        "glass": "Vetro"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatica",
+        "it": "Italiano",
+        "en": "English"
+      }
+    },
+    "module": {
+      "options": {
+        "energy": "Energia",
+        "irrigation": "Irrigazione",
+        "cameras": "Telecamere",
+        "vacuum": "Robot aspirapolvere",
+        "appliances": "Elettrodomestici",
+        "vehicle": "Veicolo",
+        "onNow": "Accese adesso",
+        "quickActions": "Azioni rapide"
+      }
     }
   }
 }

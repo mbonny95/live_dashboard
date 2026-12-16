@@ -171,6 +171,17 @@ script pairing, so those stay off by default rather than guessing wrong.
 
 ### Configuring the rest
 
+**The Configure form (v2.4).** Settings → Devices & services → Live
+Dashboard → **Configure** opens a menu: Appearance (style and language),
+Rooms, Home (alarm, weather, people, house modes, hidden sections), Energy,
+Cameras, Weather station, Advanced (hidden entities) and the sidebar panel.
+Pickers only list entities of the right kind, each item saves on its own,
+and an empty field means "automatic". The form stores only what you change,
+in the same configuration the JSON editor below writes; it shows the values
+your `live_dashboard_config.js` sets once an administrator has opened the
+dashboard. Vehicle, appliances, room icons and quick actions stay in the
+JSON editor or the file for now.
+
 **With the integration (v2), the configuration can live inside Home
 Assistant**, the same for every user and device: Settings → **Configuration**
 in the dashboard (administrators only):
@@ -183,8 +194,10 @@ in the dashboard (administrators only):
   before saving;
 - **Back to the file** — deletes the stored configuration.
 
-When a configuration is stored in Home Assistant it wins over the file,
-which stays as a fallback; Diagnostica says which one is in use. Without the
+When a configuration is stored in Home Assistant it wins over the file key
+by key (since v2.4; one level deep for blocks like `energy` or `cameras`):
+whatever it doesn't set still comes from the file. Diagnostica says which
+one is in use. Without the
 integration (manual install) the file below is the only source, as in 1.x.
 
 Copy [`live_dashboard_config.example.js`](public/live_dashboard_config.example.js)

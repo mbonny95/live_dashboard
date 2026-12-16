@@ -29,6 +29,12 @@
 // requirement, since Chrome blocks ES module fetches from file:// origins.
 
 window.CASA_CONFIG = {
+  // Look of the dashboard: 'classic' (soft relief, the default), 'swiss'
+  // (square, white planes, strong type) or 'glass' (frosted panels on a soft
+  // colour field). Each has a day and a night version. To try one on a
+  // single device, add &style=swiss to the page URL.
+  style: 'classic',
+
   // Rooms come from Home Assistant's areas automatically. Use this only to
   // fine-tune the result:
   rooms: {

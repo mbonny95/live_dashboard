@@ -452,3 +452,35 @@ test('Ecovacs rooms go out as clean_V2 freeClean, others as clean_area', () => {
   c.VAC_CLEAN_AREAS('vacuum.rr', ['soggiorno']);
   assert.equal(c.calls.pop().service, 'clean_area');
 });
+
+test('dashboard style: config picks it, ?style= wins, unknown falls back to classic', () => {
+  const { STYLES, applyStyle } = window.CasaCore;
+  assert.equal(STYLES.join(), 'classic,swiss,glass');
+  const saved = sandbox.location.search;
+  try {
+    sandbox.location.search = '';
+    assert.equal(applyStyle({ style: 'glass' }), 'glass');
+    assert.equal(applyStyle({ style: 'neon' }), 'classic');
+    assert.equal(applyStyle(null), 'classic');
+    sandbox.location.search = '?demo&style=swiss';
+    assert.equal(applyStyle({ style: 'glass' }), 'swiss');
+  } finally { sandbox.location.search = saved; }
+});
+
+test('every page corner follows the style variables', () => {
+  for (const f of ['dash_neumo.html', 'dash_neumo_mobile.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
+    assert.ok(html.includes('themes.css'), f + ' loads themes.css');
+    const literal = (html.match(/border-radius:\d+px(?=[;"}!])/g) || []);
+    assert.deepEqual(literal, [], f + ' has literal corners: use calc(Npx * var(--rs)) or var(--r-pill)');
+  }
+});
+
+test('stored config goes over the file key by key, one level deep', () => {
+  const { mergeLayers } = window.CasaCore;
+  const file = { weather: 'weather.home', energy: { production: 'sensor.a', price: 'sensor.p' }, people: ['person.x'] };
+  const out = mergeLayers(file, { energy: { production: 'sensor.b' }, people: ['person.y'], alarm: null });
+  assert.equal(JSON.stringify(out), JSON.stringify({ weather: 'weather.home', energy: { production: 'sensor.b', price: 'sensor.p' }, people: ['person.y'], alarm: null }));
+  assert.equal(JSON.stringify(mergeLayers(file, { energy: null })), JSON.stringify({ weather: 'weather.home', energy: null, people: ['person.x'] }));
+  assert.equal(JSON.stringify(mergeLayers(null, null)), '{}');
+});

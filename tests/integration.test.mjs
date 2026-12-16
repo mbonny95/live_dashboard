@@ -66,3 +66,11 @@ test('panel.js names itself after the folder above www/ (1.x Dashboard bridge)',
   const src = read('public/panel.js');
   assert.ok(/=== 'www'/.test(src) && /PATH_PARTS\.length - 2/.test(src));
 });
+
+test('every WebSocket command the pages send is allow-listed in panel.js', () => {
+  const panel = read('public/panel.js');
+  const core = read('public/casa-core.js');
+  for (const type of new Set(core.match(/live_dashboard\/config\/[a-z_]+/g))) {
+    assert.ok(panel.includes(`'${type}'`), type + ' missing from WS_ALLOWED');
+  }
+});

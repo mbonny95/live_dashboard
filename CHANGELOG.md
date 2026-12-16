@@ -5,6 +5,39 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A Configure form inside Home Assistant.** Settings → Devices & services
+  → Live Dashboard → Configure now opens a menu instead of the four sidebar
+  fields alone: Appearance (style, language), Rooms, Home (alarm, weather,
+  people, house modes, hidden sections), Energy, Cameras, Weather station,
+  Advanced (hidden entities) and the sidebar panel. Pickers list only the
+  right kind of entity, each item saves on its own, and an empty field means
+  "automatic". The form stores only the fields you change, in the
+  configuration the dashboard's JSON editor already writes, and shows the
+  values your `live_dashboard_config.js` sets once an administrator has
+  opened the dashboard. Vehicle, appliances, room icons and quick actions
+  stay in the JSON editor or the file for now.
+- **Two new dashboard styles, Swiss and Glass**, next to the current one
+  (now called Classic). Same layout, sizes and touch targets; different
+  colours, corners, shadows and type, each with a day and a night version.
+  Swiss is square and flat, with white planes, strong type and a red signal
+  colour; Glass has frosted panels over a soft colour field and rounder
+  corners. Pick one with `style: 'swiss'` or `style: 'glass'` in the config,
+  or try it on one device with `&style=…` in the page URL. Energy colours
+  keep their roles in every style: one family for the sun, one for the grid.
+
+### Changed
+
+- **A configuration stored in Home Assistant now goes over
+  `live_dashboard_config.js` key by key** (one level deep for blocks like
+  `energy` or `cameras`) instead of replacing it whole: anything it doesn't
+  set still comes from the file. Before, saving a single field would have
+  dropped everything else the file set.
+- Every corner in the pages now follows the style's variables, and the
+  styles other than Classic live in their own `themes.css`. Classic looks
+  exactly as before.
+
 ### Fixed
 
 - **Room cleaning on Ecovacs robots that reject Home Assistant's

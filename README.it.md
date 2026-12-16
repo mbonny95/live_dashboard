@@ -175,6 +175,18 @@ tentare a caso.
 
 ### Configurare il resto
 
+**Il modulo Configura (v2.4).** Impostazioni → Dispositivi e servizi → Live
+Dashboard → **Configura** apre un menu: Aspetto (tema e lingua), Stanze, Casa
+(allarme, meteo, persone, modalità casa, sezioni nascoste), Energia,
+Telecamere, Stazione meteo, Avanzate (entità nascoste) e il pannello nella
+barra laterale. I selettori mostrano solo le entità del tipo giusto, ogni
+voce si salva da sola e un campo vuoto vuol dire «automatico». Il modulo
+salva solo ciò che cambi, nella stessa configurazione che scrive l'editor
+JSON qui sotto; mostra anche i valori del tuo `live_dashboard_config.js` dopo
+che un amministratore ha aperto la dashboard. Veicolo, elettrodomestici,
+icone delle stanze e azioni rapide restano per ora nell'editor JSON o nel
+file.
+
 **Con l'integrazione (v2) la configurazione può stare dentro Home
 Assistant**, uguale per tutti gli utenti e i dispositivi: Impostazioni →
 **Configurazione** nella dashboard (solo amministratori):
@@ -188,7 +200,9 @@ Assistant**, uguale per tutti gli utenti e i dispositivi: Impostazioni →
 - **Torna al file** — cancella la configurazione salvata.
 
 Quando c'è una configurazione salvata in Home Assistant ha la precedenza sul
-file, che resta come riserva; Diagnostica dice quale è in uso. Senza
+file voce per voce (dalla v2.4; un livello in profondità per blocchi come
+`energy` o `cameras`): ciò che non imposta continua ad arrivare dal file.
+Diagnostica dice quale è in uso. Senza
 integrazione (installazione manuale) l'unica fonte resta il file qui sotto,
 come nella 1.x.
 
