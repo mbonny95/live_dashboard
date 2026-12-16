@@ -32,7 +32,10 @@ html[data-style="swiss"] [data-theme][data-nu],html[data-style="swiss"] [data-th
 html[data-style="glass"] [data-theme]{
   --font-heading:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --rs:.5;--r-pill:999px}
+  --rs:.5;--r-pill:999px;
+  /* A switched-off button (e.g. "Pick the rooms" with none picked) sits on
+     a coloured, see-through panel here: .45 made it all but vanish. */
+  --off:.7}
 html[data-style="glass"] [data-theme="day"]{
   --page:radial-gradient(60% 70% at 10% 10%,#cfe3ff 0%,transparent 60%),radial-gradient(55% 60% at 90% 20%,#ffd9c7 0%,transparent 60%),radial-gradient(70% 70% at 60% 100%,#d6f5e3 0%,transparent 60%),#eef1f6;
   --gr:rgba(255,255,255,.55);--nu-d:rgba(30,40,70,.12);--nu-l:rgba(0,0,0,0);--tx:#111827;--tx2:#4b5568;

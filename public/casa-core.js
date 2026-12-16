@@ -2122,7 +2122,7 @@ function base(DCLogic) {
     });
     const out = { hasVacuum: robots.length > 0, vacCards, vacOpen: false, vacClose: () => this.VAC_CLOSE(),
       vacTitle: '', vacStatus: '', vacBattery: '', vacHasBattery: false, vacControls: [], vacTabs: [],
-      vacTabRooms: false, vacTabModes: false, vacTabCare: false, vacRooms: [], vacCleanLabel: '', vacCleanOpacity: '.45',
+      vacTabRooms: false, vacTabModes: false, vacTabCare: false, vacRooms: [], vacCleanLabel: '', vacCleanOpacity: 'var(--off)',
       vacClean: () => {}, vacAllRooms: () => {}, vacFan: [], vacHasFan: false, vacSettings: [], vacHasSettings: false,
       vacStats: [], vacHasStats: false, vacCare: [], vacHasCare: false, vacButtons: [], vacHasButtons: false,
       vacAllLabel: this.t('vacuum.allRooms'), vacSuctionLabel: this.t('vacuum.suction'), vacLastJobLabel: this.t('vacuum.lastJob'),
@@ -2157,7 +2157,7 @@ function base(DCLogic) {
       }),
       vacAllRooms: () => this.setState({ vac: Object.assign({}, v, { rooms: nSel === r.areas.length ? [] : r.areas.slice() }) }),
       vacCleanLabel: nSel === 1 ? this.t('vacuum.cleanOneRoom') : nSel ? this.t('vacuum.cleanRooms', { n: nSel }) : this.t('vacuum.pickRooms'),
-      vacCleanOpacity: nSel ? '1' : '.45',
+      vacCleanOpacity: nSel ? '1' : 'var(--off)', // --off: per style, see themes.css
       vacClean: () => { if (nSel) { this.VAC_CLEAN_AREAS(r.id, sel); this.setState({ vac: Object.assign({}, v, { rooms: [] }) }); } },
       vacFan: fanList.map((f) => ({ label: this._vacOption(f), sel: this.at(r.id, 'fan_speed') === f, set: () => this.call('vacuum', 'set_fan_speed', { entity_id: r.id, fan_speed: f }) })),
       vacHasFan: fanList.length > 0,
